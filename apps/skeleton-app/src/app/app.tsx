@@ -14,6 +14,7 @@ import type {CaptureResult} from 'posthog-js'
 import {Button, ErrorPlaceholder, Toaster} from "@skeleton/web-components";
 import {useStaticAssetsUrl} from "@skeleton/core-utils";
 import {ConfigProvider} from "@skeleton/core-config";
+import {useReportSessionDrops} from './hooks/use-report-session-drops';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,6 +86,12 @@ const YourFallbackComponent = ({error}: { error: unknown }) => {
 
 const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
 
+/** Inside the PostHog provider, which the hook reads. */
+const SessionDropReporter = () => {
+  useReportSessionDrops();
+  return null;
+};
+
 /** Analytics are optional: without a PostHog key the app runs without them. */
 const AnalyticsProvider = ({children}: {children: ReactNode}) => {
   if (!POSTHOG_KEY) {
@@ -92,6 +99,7 @@ const AnalyticsProvider = ({children}: {children: ReactNode}) => {
   }
   return (
     <PostHogProvider apiKey={POSTHOG_KEY} options={options}>
+      <SessionDropReporter/>
       {children}
     </PostHogProvider>
   );

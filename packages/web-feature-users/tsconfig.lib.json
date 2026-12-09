@@ -58,6 +58,9 @@
     },
     {
       "path": "../web-layout/tsconfig.lib.json"
+    },
+    {
+      "path": "../core-store-oauth/tsconfig.lib.json"
     }
   ]
 }

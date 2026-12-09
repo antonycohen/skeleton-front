@@ -19,10 +19,7 @@ export class UsersEndpoint {
   constructor(private client: ApiClient) {}
 
   async getUser(params: GetQueryByIdParams<User>): Promise<User> {
-    const response = this.client.getById<User>(`/api/v1/users/${params.id}`, params.fields);
-
-    console.log(response);
-    return response;
+    return this.client.getById<User>(`/api/v1/users/${params.id}`, params.fields);
   }
 
   async getUsers(params: GetCollectionQueryParams<User>): Promise<ApiCollectionResponse<User>> {
@@ -80,5 +77,20 @@ export class UsersEndpoint {
    */
   async resetMfa(userId: string): Promise<void> {
     return this.client.post<void>(`/api/v1/users/${userId}/mfa/reset`);
+  }
+
+  // --- A user's own sign-ins. The API refuses any user id but the token's own subject. ---
+
+  /**
+   * Ends the sign-in this token belongs to: its access and refresh tokens stop working at once, the
+   * other devices are untouched. 204, also when there is nothing to end.
+   */
+  async endCurrentSession(userId: string, config?: { timeout?: number }): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sessions/current`, config);
+  }
+
+  /** Signs the user out of every device, this one included. 204. */
+  async endAllSessions(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sessions`);
   }
 }

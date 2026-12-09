@@ -156,10 +156,13 @@ See the `routes` and `page-components` rules (`.claude/rules/`) for the detailed
 #### Authentication Flow
 
 1. User accesses protected route → `ProtectedPage` checks `accessToken` from `useOAuthStore`
-2. No token → redirects to `/login`, stores target URL in localStorage
-3. Login flow → OAuth2 authorization code + PKCE (`/oauth2/authorize`, `/oauth2/token`, redirect `/login/callback`) → tokens stored in `core-store-oauth` (cookie `skeleton-auth-store`, `skeleton-auth-store-bo` for the back office)
+2. No token → redirects to `/login`, stores the target URL (path, query and hash) in localStorage (`target-url`)
+3. Login flow → OAuth2 authorization code + PKCE (`/oauth2/authorize`, `/oauth2/token`, redirect `/login/callback`) with a random `state` (32 bytes, kept beside the verifier in localStorage, checked before the code exchange, both forgotten once it succeeds) → tokens stored in `core-store-oauth` (cookie `skeleton-auth-store`, `skeleton-auth-store-bo` for the back office, 30 days)
 4. The connected user is loaded from `GET /api/v1/users/{sub}` (`sub` claim of the JWT access token)
-5. After login → redirect to stored target URL or home
+5. After login → the dispatcher opens the stored target only when `postLoginTarget` accepts it as a path of this app (no open redirect), else home
+6. Renewal (`TokenManager`): one tab at a time, always spending the refresh token the shared cookie holds (`adoptStoredAuth`); a 401 forces a renewal (`getTokenAfterUnauthorized`). Tokens are cleared only when the token endpoint refuses (a 4xx other than 408/429, or no refresh token): a network failure or a 5xx keeps them and fails the request. `reset(reason)` then fires the `skeleton:auth-session-dropped` window event (`AUTH_SESSION_DROPPED_EVENT`), which skeleton-app reports to PostHog as `auth_session_dropped` with its reason (`use-report-session-drops`); a plain `reset()` (a sign-out the user asked for) fires nothing
+7. Sign-out (`/logout`) ends this sign-in on the API first (`DELETE /api/v1/users/{id}/sessions/current`, 3 s at most) so the tokens stop working at once, then goes through the portal's `/logout`. Account settings → Security → Sessions signs out of every device (`DELETE /api/v1/users/{id}/sessions`), then navigates to `/logout` with `{ sessionEnded: true }` (`LogoutNavigationState`) so the revoked token is not sent again (its 401 and refused renewal would be reported as a dropped session); a password change also signs out
+8. Both apps import `./zod-jitless` first in `main.tsx`: Zod's JIT probe (`new Function`) would be a CSP `script-src` violation
 
 #### API Client Pattern
 

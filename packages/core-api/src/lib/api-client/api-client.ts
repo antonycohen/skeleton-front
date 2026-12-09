@@ -12,12 +12,37 @@ import { toCamelCase, toSnakeCase } from './case-converter';
 import applyCaseMiddleware from 'axios-case-converter';
 import { ApiCollectionResponse, FieldQuery } from '../types';
 import { serializeFieldsQuery } from '../utils/serialize-fields-query';
-import { StreamEvent } from '@skeleton/core-api-models';
+import { StreamEvent, streamEventSchema } from '@skeleton/core-api-models';
 import { useWorkspaceStore } from '@skeleton/core-store-workspace';
+import { useOAuthStore } from '@skeleton/core-store-oauth';
 
 interface ApiClientConfig {
   baseUrl: string;
 }
+
+/** The mismatches already reported, so a drifting delta warns once, not once per streamed chunk. */
+const reportedStreamEventMismatches = new Set<string>();
+
+/**
+ * A stream event checked against `streamEventSchema` rather than cast to it. The event itself is
+ * passed on as received either way: the parsed copy would lose every field the schemas do not
+ * declare. One that does not match comes with a warning naming where it differs (paths and issue
+ * codes only, never the values): the schemas were never enforced before, so dropping such an
+ * event would turn any drift between them and the backend into a broken chat.
+ */
+const toStreamEvent = (raw: unknown): StreamEvent => {
+  const parsed = streamEventSchema.safeParse(raw);
+  if (!parsed.success) {
+    const type = (raw as { type?: unknown } | null)?.type;
+    const issues = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.code}`);
+    const signature = JSON.stringify([type, issues]);
+    if (!reportedStreamEventMismatches.has(signature)) {
+      reportedStreamEventMismatches.add(signature);
+      console.warn('SSE event does not match streamEventSchema, passed on as received', { type, issues });
+    }
+  }
+  return raw as StreamEvent;
+};
 
 /** A request that already used the one retry a 401 is allowed. */
 type RetriableRequestConfig = InternalAxiosRequestConfig & { retriedAfterUnauthorized?: boolean };
@@ -62,6 +87,12 @@ class ApiClient {
 
         return config;
       }catch (error) {
+        // A token whose renewal failed for a transient reason (offline, a deploy) is still held: the
+        // request fails, rather than going out without it only to be refused (401) and renewed again.
+        // Without a token (before the sign-in, or once a refused renewal cleared it) it goes out as is.
+        if (useOAuthStore.getState().accessToken) {
+          throw error;
+        }
         return config;
       }
 
@@ -81,7 +112,9 @@ class ApiClient {
           !originalRequest.retriedAfterUnauthorized
         ) {
           originalRequest.retriedAfterUnauthorized = true;
-          const newToken = await this.getValidToken();
+          // Renewed even if its stored expiry says otherwise: the server's clock is the one that counts
+          const refusedToken = String(originalRequest.headers?.Authorization ?? '').replace(/^Bearer /, '');
+          const newToken = await this.getTokenAfterUnauthorized(refusedToken);
           originalRequest.headers.Authorization = `Bearer ${newToken}`;
           return this.axiosInstance(originalRequest);
         }
@@ -93,6 +126,13 @@ class ApiClient {
         return Promise.reject(error);
       },
     );
+  }
+
+  private async getTokenAfterUnauthorized(refusedToken: string): Promise<string> {
+    if (!this.tokenManager) {
+      throw new Error('Token manager not configured');
+    }
+    return this.tokenManager.getTokenAfterUnauthorized(refusedToken);
   }
 
   private async getValidToken(): Promise<string> {
@@ -289,7 +329,7 @@ class ApiClient {
             // Parse and handle the event
             if (eventData) {
               try {
-                const parsedEvent = toCamelCase(JSON.parse(eventData)) as StreamEvent;
+                const parsedEvent = toStreamEvent(toCamelCase(JSON.parse(eventData)));
                 onEvent?.(parsedEvent);
               } catch (e) {
                 console.error('Failed to parse SSE event:', e);

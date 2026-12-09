@@ -161,4 +161,38 @@ describe('useOAuthStore', () => {
       expect(document.cookie).toBe(cookie);
     });
   });
+
+  // A sign-out nobody asked for is otherwise invisible: the app can listen for it and report it
+  describe('reset', () => {
+    const droppedDuring = (run: () => void): string[] => {
+      const reasons: string[] = [];
+      const listener = (event: Event) => reasons.push((event as CustomEvent<{ reason: string }>).detail.reason);
+      window.addEventListener('skeleton:auth-session-dropped', listener);
+      run();
+      window.removeEventListener('skeleton:auth-session-dropped', listener);
+      return reasons;
+    };
+
+    it('announces a session it drops for a reason', async () => {
+      document.cookie = persistedCookie(jwt({ sub: 'user-1', aud: THIS_APP }));
+      const useOAuthStore = await loadStore();
+
+      const reasons = droppedDuring(() => useOAuthStore.getState().reset('repeated_401'));
+
+      expect(reasons).toEqual(['repeated_401']);
+      expect(useOAuthStore.getState().accessToken).toBeNull();
+    });
+
+    it('announces nothing for a sign-out, or when no session was held', async () => {
+      document.cookie = persistedCookie(jwt({ sub: 'user-1', aud: THIS_APP }));
+      const useOAuthStore = await loadStore();
+
+      const reasons = droppedDuring(() => {
+        useOAuthStore.getState().reset();
+        useOAuthStore.getState().reset('repeated_401');
+      });
+
+      expect(reasons).toEqual([]);
+    });
+  });
 });

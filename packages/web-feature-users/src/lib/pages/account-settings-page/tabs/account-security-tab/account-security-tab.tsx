@@ -5,6 +5,7 @@ import {SsoConnectSection} from "./components/sso-connect-section";
 import {ChangeEmailSection} from "./components/change-email-section";
 import {ChangePasswordSection} from "./components/change-password-section";
 import {TwoFactorSection} from "./components/two-factor-section";
+import {SessionsSection} from "./components/sessions-section";
 
 export const AccountSecurityTab = () => {
   const { user, isLoading } = useOutletContext<EditUserOutletContext>();
@@ -20,6 +21,7 @@ export const AccountSecurityTab = () => {
       <ChangeEmailSection user={user} />
       <ChangePasswordSection user={user} />
       <TwoFactorSection user={user} />
+      <SessionsSection />
     </div>
   );
 };

@@ -23,13 +23,15 @@ export const ProtectedPage = () => {
     }
     if (!accessToken) {
       console.error('ProtectedPage: Access Token not found, redirecting to login page');
+      // The hash too: a link opening a dialog (`#paywall-pro`) must still open it once the user has
+      // signed in.
       localStorage.setItem(
         'target-url',
-        `${location.pathname}${location.search}`,
+        `${location.pathname}${location.search}${location.hash}`,
       );
       navigate('/login');
     }
-  }, [accessToken, sessionError, navigate, location.pathname, location.search]);
+  }, [accessToken, sessionError, navigate, location.pathname, location.search, location.hash]);
 
   if (!accessToken || sessionError) {
     return null;

@@ -41,7 +41,7 @@ export function useSetupSessionUser() {
       // every tab of this app.
       setError(userError);
       if (userError.httpCode === 401 || userError.httpCode === 403) {
-        reset();
+        reset(`session_user_${userError.httpCode}`);
       }
       return;
     }
@@ -53,8 +53,7 @@ export function useSetupSessionUser() {
     }
 
     if (!userResponse && !isLoading && isFetched) {
-      console.log('useSetupSessionUser: No user response, resetting OAuth store');
-      reset();
+      reset('session_user_missing');
     }
   }, [userError, userResponse, setError, setConnectedUser, accessToken, reset, isLoading, userId, isFetched]);
 

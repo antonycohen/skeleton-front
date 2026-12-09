@@ -71,6 +71,7 @@ export * from './lib/queries/users/use-activate-mfa';
 export * from './lib/queries/users/use-disable-mfa';
 export * from './lib/queries/users/use-regenerate-mfa-recovery-codes';
 export * from './lib/queries/users/use-reset-user-mfa';
+export * from './lib/queries/users/use-end-all-sessions';
 
 export * from './lib/queries/subscriptions/use-get-subscriptions';
 export * from './lib/queries/subscriptions/use-get-subscription-by-id';

@@ -44,6 +44,9 @@ export const usersHandlers: HttpHandler[] = [
   // --- Account settings.
   http.post(api('/users/:userId/change-email-request'), () => noContent()),
   http.post(api('/users/:userId/change-password-request'), () => noContent()),
+  // A user's own sign-ins: this one (the sign-out), or every device ("Sign out of all devices").
+  http.delete(api('/users/:userId/sessions/current'), () => noContent()),
+  http.delete(api('/users/:userId/sessions'), () => noContent()),
 
   // The connected user is answered by the session handlers; these are the others.
   http.get(api('/users/:userId'), ({ params }) => {
