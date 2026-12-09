@@ -8,12 +8,15 @@ type CopyButtonProps = {
   value: string;
   toastMessage?: string;
   className?: string;
+  /** Called once the value is copied: to count it with `trackAppEvent` (core-utils), say. */
+  onCopy?: () => void;
 };
 
 export const CopyButton = ({
   value,
   toastMessage,
   className,
+  onCopy,
 }: CopyButtonProps) => {
   const { t } = useTranslation();
   const [copied, setCopied] = React.useState(false);
@@ -21,6 +24,7 @@ export const CopyButton = ({
   const handleCopy = () => {
     navigator.clipboard.writeText(value);
     toast.success(toastMessage ?? t('components.copyButton.copied'));
+    onCopy?.();
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

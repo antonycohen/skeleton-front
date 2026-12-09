@@ -47,12 +47,13 @@ cp apps/skeleton-bo-app/.env.example apps/skeleton-bo-app/.env
 | `VITE_OAUTH_CLIENT_ID`                                 | OAuth2 public client id — one per app (`oidc-client-public`, `oidc-client-backoffice`)     |
 | `VITE_AUTH_COOKIE_NAME`                                | Cookie holding the tokens (`skeleton-auth-store`, `skeleton-auth-store-bo`)                |
 | `VITE_STATIC_ASSETS_URL`                               | Static assets base (`/static`, served from each app's `public/static`)                     |
-| `VITE_PUBLIC_POSTHOG_KEY` / `VITE_PUBLIC_POSTHOG_HOST` | PostHog analytics (optional; empty key disables it)                                        |
+| `VITE_PUBLIC_POSTHOG_KEY` / `VITE_PUBLIC_POSTHOG_HOST` | PostHog analytics of the web app (optional; empty key disables it)                         |
 | `VITE_SALES_URL`                                       | "Talk to sales" link (paywall, enterprise features)                                        |
 | `VITE_SUPPORT_EMAIL`                                   | Support contact                                                                            |
 | `VITE_DOCUMENTATION_URL`                               | Documentation link                                                                         |
 | `VITE_PAYWALL_PRODUCT_GROUP_ID`                        | Product group whose plans the paywall offers                                               |
 | `VITE_ALLOW_INSECURE_URLS`                             | Dev server only: accept `http://` where `https://` is required (e.g. a local SSO provider) |
+| `VITE_QUERY_DEVTOOLS`                                  | `false` (in `.env.local`) hides the TanStack Query devtools button of the web app          |
 
 3. Start the apps (with the backend running):
 

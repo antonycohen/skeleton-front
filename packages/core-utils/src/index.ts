@@ -8,3 +8,5 @@ export * from './lib/ensure-url-protocol';
 export * from './lib/format-relative-time';
 export * from './lib/tracking/gtm-tracker';
 export * from './lib/tracking/utm-trackers';
+export * from './lib/tracking/app-events';
+export * from './lib/tracking/error-masking';

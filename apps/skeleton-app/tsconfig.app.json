@@ -68,6 +68,9 @@
       "path": "../../packages/core-api/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/core-store-workspace/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/core-store-oauth/tsconfig.lib.json"
     },
     {

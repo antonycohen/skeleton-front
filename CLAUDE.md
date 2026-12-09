@@ -92,7 +92,7 @@ Backend-agnostic business logic and state management:
 - `core-store-session` - Session management, user context, and protected route components
 - `core-store-workspace` - Zustand store holding the current workspace id (sent as the `X-Skeleton-OrganizationId` header)
 - `core-translations` - i18n (react-intl): `TranslationProvider`, `useTranslation()`, `useSyncLanguage()` and the JSON catalogs (see "Internationalization")
-- `core-utils` - Shared utility functions
+- `core-utils` - Shared utility functions, and the tracking helpers (`trackAppEvent` app events bus, `maskExceptionEvent` error masking, UTM/GTM)
 - `core-workspace` - `WorkspaceProvider`, current-workspace hooks (`useGetCurrentWorkspaceId`, `useCurrentWorkspaceUrlPrefix`) and subscription-plan helpers
 
 #### Web Packages (`web-*`)
@@ -160,7 +160,7 @@ See the `routes` and `page-components` rules (`.claude/rules/`) for the detailed
 3. Login flow → OAuth2 authorization code + PKCE (`/oauth2/authorize`, `/oauth2/token`, redirect `/login/callback`) with a random `state` (32 bytes, kept beside the verifier in localStorage, checked before the code exchange, both forgotten once it succeeds) → tokens stored in `core-store-oauth` (cookie `skeleton-auth-store`, `skeleton-auth-store-bo` for the back office, 30 days)
 4. The connected user is loaded from `GET /api/v1/users/{sub}` (`sub` claim of the JWT access token)
 5. After login → the dispatcher opens the stored target only when `postLoginTarget` accepts it as a path of this app (no open redirect), else home
-6. Renewal (`TokenManager`): one tab at a time, always spending the refresh token the shared cookie holds (`adoptStoredAuth`); a 401 forces a renewal (`getTokenAfterUnauthorized`). Tokens are cleared only when the token endpoint refuses (a 4xx other than 408/429, or no refresh token): a network failure or a 5xx keeps them and fails the request. `reset(reason)` then fires the `skeleton:auth-session-dropped` window event (`AUTH_SESSION_DROPPED_EVENT`), which skeleton-app reports to PostHog as `auth_session_dropped` with its reason (`use-report-session-drops`); a plain `reset()` (a sign-out the user asked for) fires nothing
+6. Renewal (`TokenManager`): one tab at a time, always spending the refresh token the shared cookie holds (`adoptStoredAuth`); a 401 forces a renewal (`getTokenAfterUnauthorized`). Tokens are cleared only when the token endpoint refuses (a 4xx other than 408/429, or no refresh token): a network failure or a 5xx keeps them and fails the request. `reset(reason)` then fires the `skeleton:auth-session-dropped` window event (`AUTH_SESSION_DROPPED_EVENT`), which skeleton-app reports to PostHog as `f.auth_session.dropped` with its reason (`use-report-session-drops`); a plain `reset()` (a sign-out the user asked for) fires nothing
 7. Sign-out (`/logout`) ends this sign-in on the API first (`DELETE /api/v1/users/{id}/sessions/current`, 3 s at most) so the tokens stop working at once, then goes through the portal's `/logout`. Account settings → Security → Sessions signs out of every device (`DELETE /api/v1/users/{id}/sessions`), then navigates to `/logout` with `{ sessionEnded: true }` (`LogoutNavigationState`) so the revoked token is not sent again (its 401 and refused renewal would be reported as a dropped session); a password change also signs out
 8. Both apps import `./zod-jitless` first in `main.tsx`: Zod's JIT probe (`new Function`) would be a CSP `script-src` violation
 
@@ -186,6 +186,14 @@ Models are defined in `packages/core-api-models/src/lib/<entity>/models.ts` usin
 - **Quotas** are generic: driven by `organization.activeQuotas` (each quota carries its feature `featureKey` / `displayName`). Never hardcode a product-specific quota.
 - **Paywall**: `const { openPaywall } = useOpenPaywall()` (`@skeleton/web-feature-payment`), then `openPaywall('quota_exceeded', { quota: '<featureKey>' })`, or `openPaywall('role')` / `openPaywall('sso')`.
 
+#### Analytics (PostHog)
+
+Only skeleton-app sends to PostHog (the back office does not), and only with `VITE_PUBLIC_POSTHOG_KEY` set: without it `AnalyticsProvider` (`app.tsx`) renders the app without PostHog.
+
+- **Identity** (`use-posthog-identity`): once the signed-in user is loaded and the access token still names them, PostHog `identify`s them by user id alone (the person's properties come from the backend's identify), then `group('organization', workspaceId)` for the workspace on screen, again at each switch. A sign-out, or a session the app drops, clears the token and `reset`s PostHog, so the next person starts anonymous.
+- **Errors**: unhandled errors and rejected promises are captured (`capture_exceptions`, console errors left out), render errors through `PostHogErrorBoundary`. `before_send` runs `maskExceptionEvent` (`core-utils`, `tracking/error-masking.ts`): the `$exception_*` properties lose their emails, phone numbers, IPs, JWTs, credentials, keys, secret pairs and URL query values, stack frames kept (a backend sending its own errors should mask them alike). No lookbehind in those patterns (Safari before 16.4 cannot parse one, and the bundle would not load); the spec pins it.
+- **App events**: packages never import PostHog. They call `trackAppEvent(APP_EVENTS.<name>, properties)` (`core-utils`), which announces the event on the window, and skeleton-app forwards it (`use-forward-app-events`); outside the app (Storybook, a unit test) nothing is sent. Names follow `f.<object>.<action>` (the backend's are `b.<object>.<action>`): add one to `APP_EVENTS` with its properties in `AppEventProperties` (snake_case, ids, no personal data). Send only what the server cannot see (a click, a copy: `CopyButton`'s `onCopy`). Shipped: `f.auth_session.dropped {reason}`.
+
 #### AI Assistant
 
 - `skeletonApi.aiConversations` → `/api/v1/organizations/{orgId}/ai-conversations` (CRUD) and `/{id}/messages` (GET lists messages newest-first; POST streams Anthropic-format SSE events).
@@ -209,7 +217,7 @@ See the `translations` rule (`.claude/rules/translations.md`).
 
 - **`nx.json`** - Nx workspace configuration with plugin setup and target defaults
 - **`tsconfig.base.json`** - TypeScript path mappings: `@skeleton/*` → `packages/*/src/index.ts`
-- **`apps/<app>/.env`** (from `.env.example`) - `VITE_API_URL`, `VITE_OAUTH_CLIENT_ID`, `VITE_AUTH_COOKIE_NAME`, `VITE_STATIC_ASSETS_URL`, `VITE_PUBLIC_POSTHOG_KEY`/`HOST`, `VITE_SALES_URL`, `VITE_SUPPORT_EMAIL`, `VITE_DOCUMENTATION_URL`, `VITE_PAYWALL_PRODUCT_GROUP_ID`, `VITE_ALLOW_INSECURE_URLS`
+- **`apps/<app>/.env`** (from `.env.example`) - `VITE_API_URL`, `VITE_OAUTH_CLIENT_ID`, `VITE_AUTH_COOKIE_NAME`, `VITE_STATIC_ASSETS_URL`, `VITE_PUBLIC_POSTHOG_KEY`/`HOST` (skeleton-app only), `VITE_SALES_URL`, `VITE_SUPPORT_EMAIL`, `VITE_DOCUMENTATION_URL`, `VITE_PAYWALL_PRODUCT_GROUP_ID`, `VITE_ALLOW_INSECURE_URLS`; `VITE_QUERY_DEVTOOLS=false` (in `apps/skeleton-app/.env.local`) hides the TanStack Query devtools button
 - **`apps/<app>/src/styles.css`** - Global styles with `@source` directives listing all packages for Tailwind
 - **`.github/workflows/ci.yml`** + **`_checks.yml`** - PR checks (lint, test, typecheck via `nx run-many`)
 

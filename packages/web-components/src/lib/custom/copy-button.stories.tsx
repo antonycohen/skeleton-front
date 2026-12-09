@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 import { CopyButton } from './copy-button';
 
 const meta = {
   title: 'Components/Custom/CopyButton',
   component: CopyButton,
   parameters: { layout: 'centered' },
-  args: { value: '..' },
+  args: { value: '..', onCopy: fn() },
 } satisfies Meta<typeof CopyButton>;
 
 export default meta;

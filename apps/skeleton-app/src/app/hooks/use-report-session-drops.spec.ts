@@ -10,12 +10,12 @@ vi.mock('@posthog/react', () => ({usePostHog: () => posthog}));
 describe('useReportSessionDrops', () => {
   beforeEach(() => posthog.capture.mockClear());
 
-  it('reports a dropped session as auth_session_dropped, with its reason', () => {
+  it('reports a dropped session as f.auth_session.dropped, with its reason', () => {
     renderHook(() => useReportSessionDrops());
 
     window.dispatchEvent(new CustomEvent(AUTH_SESSION_DROPPED_EVENT, {detail: {reason: 'renewal_refused:invalid_grant'}}));
 
-    expect(posthog.capture).toHaveBeenCalledWith('auth_session_dropped', {reason: 'renewal_refused:invalid_grant'});
+    expect(posthog.capture).toHaveBeenCalledWith('f.auth_session.dropped', {reason: 'renewal_refused:invalid_grant'});
   });
 
   it('stops listening once unmounted', () => {
