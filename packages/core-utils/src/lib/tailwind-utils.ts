@@ -4,11 +4,14 @@ import { extendTailwindMerge } from 'tailwind-merge';
 /** The theme's named text styles (web-themes custom.css, Foundations › Typography). */
 const textStyles = [
   'display',
+  'display-sm',
   'heading-xl',
   'heading-lg',
   'heading-md',
   'heading-sm',
   'heading-sm-dense',
+  'title-xl',
+  'title-xl-dense',
   'title-lg',
   'title-lg-dense',
   'title-md',

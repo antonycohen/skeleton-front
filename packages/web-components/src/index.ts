@@ -21,6 +21,7 @@ export * from './lib/ui/input';
 export * from './lib/ui/input-group';
 export * from './lib/ui/label';
 export * from './lib/ui/long-text';
+export * from './lib/ui/navigation-menu';
 export * from './lib/ui/popover';
 export * from './lib/ui/progress';
 export * from './lib/ui/radio-group';

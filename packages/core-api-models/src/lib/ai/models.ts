@@ -1,6 +1,13 @@
 import * as z from 'zod';
 
 // ============================================
+// CHAT REQUEST
+// ============================================
+
+/** The longest message a chat takes, as the backend's `ChatRequestDto.MAX_MESSAGE_LENGTH`: room for a pasted document. */
+export const CHAT_MESSAGE_MAX_LENGTH = 10_000;
+
+// ============================================
 // STOP REASONS
 // ============================================
 

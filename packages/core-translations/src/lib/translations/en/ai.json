@@ -2,6 +2,7 @@
   "ai.chat.replyPlaceholder": "Reply...",
   "ai.chat.selectedItem": "Selected item",
   "ai.chat.thinking": "Thinking...",
+  "ai.chat.overLimit": "Over {max} characters: shorten your message to send it.",
   "ai.suggestions.somethingElse": "Something else...",
   "ai.toolUse.input": "Input",
   "ai.webSearch.results": "Web Search Results",

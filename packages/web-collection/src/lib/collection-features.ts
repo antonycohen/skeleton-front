@@ -28,6 +28,11 @@ export interface CollectionColumnMeta {
   className?: string;
   /** The column's name in the "View" menu (its id otherwise). */
   label?: string;
+  /**
+   * The user can drag the column's width (a handle on its header's right edge): its starting width and its
+   * narrowest, in pixels. Its cells truncate to that width.
+   */
+  resizable?: { defaultWidth: number; minWidth?: number };
 }
 
 /**

@@ -247,3 +247,32 @@ export const AppDefaults: Story = {
     await expect(await canvas.findByText('sarah.cohen@globex.com')).toBeInTheDocument();
   },
 };
+
+/**
+ * `meta.resizable`: the E-mail column starts at 200px, its text cut to that width. Drag the handle on its
+ * header's right edge, or focus the handle and use the arrow keys (16px a step, never under its 120px
+ * minimum). The width is kept for the page's lifetime.
+ */
+export const ResizableColumns: Story = {
+  args: {
+    columns: [
+      columns[0],
+      {
+        accessorKey: 'email',
+        header: ({ column }) => <CollectionColumnHeader column={column} title="E-mail" />,
+        cell: ({ row }) => row.original.email,
+        meta: { label: 'E-mail', className: 'truncate', resizable: { defaultWidth: 200, minWidth: 120 } },
+      },
+      ...columns.slice(1),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The address shows twice in its row: under the name, and in the E-mail column.
+    await canvas.findAllByText('lea.bernard@acme.io');
+    const handle = canvas.getByRole('separator', { name: /e-mail/i });
+    handle.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  },
+};

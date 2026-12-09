@@ -151,6 +151,8 @@
    Named styles — family, size, line height, weight and letter spacing in one class. Use them rather
    than composing `font-* text-* leading-* tracking-*` by hand (Foundations › Typography).
    - display, heading-*: Parkinsans, semibold, -0.025em. `heading-lg` is the page title (every h1).
+     The marketing sizes are tighter: display and display-sm -0.039em
+     (-2.8px at 72), heading-xl -0.033em (-1.6px at 48).
    - title-*, body-*, label-*: Geist, at the theme's letter spacing.
    - code-lg, code: Geist Mono. code-lg for values shown on their own (URLs, codes to copy, code blocks), code for inline code, IDs and parameters.
    - `-dense`: the same style on a tighter line height, for single lines packed in a row (table cells,
@@ -161,7 +163,7 @@
   font-size: var(--text-7xl-font-size);
   line-height: var(--text-7xl-line-height);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.039em;
 
   /* Smaller on small screens. */
   @media (max-width: 767px) {
@@ -170,12 +172,27 @@
   }
 }
 
+/* Big figures and stats on a marketing page (a price, a key number). */
+@utility display-sm {
+  font-family: var(--font-heading);
+  font-size: var(--text-6xl-font-size);
+  line-height: var(--text-6xl-line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.039em;
+
+  /* Smaller on small screens. */
+  @media (max-width: 767px) {
+    font-size: var(--text-4xl-font-size);
+    line-height: var(--text-4xl-line-height);
+  }
+}
+
 @utility heading-xl {
   font-family: var(--font-heading);
   font-size: var(--text-5xl-font-size);
   line-height: var(--text-5xl-line-height);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.033em;
 
   /* Smaller on small screens. */
   @media (max-width: 767px) {
@@ -206,10 +223,11 @@
   letter-spacing: -0.025em;
 }
 
+/* A heading keeps 28px: the 20px text (text-xl, title-xl) is on 30. */
 @utility heading-sm {
   font-family: var(--font-heading);
   font-size: var(--text-xl-font-size);
-  line-height: var(--text-xl-line-height);
+  line-height: 28px;
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.025em;
 }
@@ -220,6 +238,23 @@
   line-height: 24px;
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.025em;
+}
+
+/* Geist titles at 20px: marketing card and step titles (Parkinsans at that size is heading-sm). */
+@utility title-xl {
+  font-family: var(--font-sans);
+  font-size: var(--text-xl-font-size);
+  line-height: var(--text-xl-line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--text-xl-letter-spacing);
+}
+
+@utility title-xl-dense {
+  font-family: var(--font-sans);
+  font-size: var(--text-xl-font-size);
+  line-height: 24px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--text-xl-letter-spacing);
 }
 
 @utility title-lg {

@@ -11,6 +11,7 @@ import {generateMessageId} from '../utils/stream-helpers';
 import {useAutoScroll} from '../hooks/use-auto-scroll';
 import {AiChatMessageList} from './ai-chat-message-list';
 import {AiChatInput} from './ai-chat-input';
+import type {ComposerSuggestion} from './composer-suggestions';
 import type {AiChatIndicatorStatus} from './ai-chat-indicator';
 
 // ============================================================================
@@ -76,6 +77,25 @@ export interface AiChatProps {
    * the stream's canonical context echo then replaces or strips it.
    */
   composerContextBlock?: ContextContentBlock | null;
+  /**
+   * Each time it takes a new value (a record just selected beside the chat), the composer takes the
+   * focus and a reflection passes over its border.
+   */
+  composerFocusKey?: string | null;
+  /**
+   * Short asks on what's selected (its quick actions), floating just above the composer, outside it:
+   * sent in one click, through the same path as a typed message.
+   */
+  composerSuggestions?: ReadonlyArray<ComposerSuggestion>;
+  /**
+   * The longest message the chat's backend takes (`CHAT_MESSAGE_MAX_LENGTH`): past it, the composer
+   * keeps the text and says so.
+   */
+  maxMessageLength?: number;
+  /** The composer's line past `maxMessageLength`. */
+  overLimitHint?: string;
+  /** A short note about sending, in the composer, facing its send button (what a message costs…). */
+  composerHint?: ReactNode;
 }
 
 // ============================================================================
@@ -122,6 +142,11 @@ export function AiChat({
   pendingMessage,
   onPendingMessageConsumed,
   composerContextBlock,
+  composerFocusKey,
+  composerSuggestions,
+  maxMessageLength,
+  overLimitHint,
+  composerHint,
 }: AiChatProps) {
   // Merge and sort plugins by priority
   const plugins = useMemo(() => {
@@ -267,6 +292,11 @@ export function AiChat({
               sendMessageContent={sendMessageContent}
               instructions={instructions}
               style={theme}
+              focusKey={composerFocusKey}
+              suggestions={composerSuggestions}
+              maxMessageLength={maxMessageLength}
+              overLimitHint={overLimitHint}
+              hint={composerHint}
             />
           </div>
         </div>

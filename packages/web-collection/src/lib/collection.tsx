@@ -16,6 +16,7 @@ import {useCollectionQuery} from './hooks/use-collection-query';
 import {useCollectionTable} from './hooks/use-collection-table';
 import {useCollectionSelection} from './hooks/use-collection-selection';
 import {CollectionColumnDef, CollectionRow} from './collection-features';
+import {ColumnResizeHandle, columnWidthStyle, useColumnWidths} from './collection-column-resize';
 
 export type UseQueryTable<T, Q> = (
   params: GetCollectionQueryParams<T, Q>,
@@ -91,6 +92,7 @@ export function Collection<T extends RowData, Q = undefined>({
   defaultPageSize,
   onPageSizeChange,
 }: Props<T, Q>) {
+  const columnWidths = useColumnWidths();
   const { t } = useTranslation();
   const selectAllLabel = t('collection.selection.selectAll');
   const selectRowLabel = t('collection.selection.selectRow');
@@ -266,11 +268,14 @@ export function Collection<T extends RowData, Q = undefined>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  const resizable = header.column.columnDef.meta?.resizable;
+                  const width = resizable ? (columnWidths.widths[header.column.id] ?? resizable.defaultWidth) : undefined;
                   return (
                     <TableHead
                       key={header.id}
                       colSpan={header.colSpan}
                       className={header.column.columnDef.meta?.className ?? ''}
+                      style={width === undefined ? undefined : columnWidthStyle(width)}
                     >
                       {header.isPlaceholder
                         ? null
@@ -278,6 +283,14 @@ export function Collection<T extends RowData, Q = undefined>({
                             header.column.columnDef.header,
                             header.getContext(),
                           )}
+                      {resizable && width !== undefined && !header.isPlaceholder && (
+                        <ColumnResizeHandle
+                          label={header.column.columnDef.meta?.label ?? header.column.id}
+                          width={width}
+                          minWidth={resizable.minWidth ?? 80}
+                          onWidthChange={(next) => columnWidths.setWidth(header.column.id, next)}
+                        />
+                      )}
                     </TableHead>
                   );
                 })}
@@ -294,17 +307,22 @@ export function Collection<T extends RowData, Q = undefined>({
                   onAuxClick={rowHref && ((event) => event.button === 1 && handleRowClick(row, event))}
                   className={isClickable ? 'cursor-pointer' : ''}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.columnDef.meta?.className ?? ''}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const resizable = cell.column.columnDef.meta?.resizable;
+                    const width = resizable ? (columnWidths.widths[cell.column.id] ?? resizable.defaultWidth) : undefined;
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={cell.column.columnDef.meta?.className ?? ''}
+                        style={width === undefined ? undefined : columnWidthStyle(width)}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : error ? (

@@ -15,7 +15,8 @@ const pkg = JSON.parse(
 ) as { version: string };
 
 // As skeleton-app: CI passes the real release version via APP_VERSION, the local package.json
-// version for dev builds. The sidebar shows it next to the environment badge.
+// version for dev builds. The sidebar shows it next to the environment badge, and it versions
+// index.html's icon links (?v=…), so a new favicon reaches browsers that cached the last one.
 const appVersion = process.env.APP_VERSION || pkg.version;
 
 export default defineConfig(() => ({
@@ -38,7 +39,17 @@ export default defineConfig(() => ({
     port: 4500,
     host: 'localhost',
   },
-  plugins: [react(), tailwindcss(), nxReadySignal()],
+  plugins: [
+    {
+      name: 'html-app-version',
+      transformIndexHtml(html) {
+        return html.replace(/__APP_VERSION__/g, appVersion);
+      },
+    },
+    react(),
+    tailwindcss(),
+    nxReadySignal(),
+  ],
   build: {
     outDir: './dist',
     emptyOutDir: true,

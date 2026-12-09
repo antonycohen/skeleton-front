@@ -168,7 +168,7 @@
   --text-lg-line-height: 26px;
   --text-lg-letter-spacing: 0;
   --text-xl-font-size: 20px;
-  --text-xl-line-height: 28px;
+  --text-xl-line-height: 30px;
   --text-xl-letter-spacing: -0.3px;
   --text-2xl-font-size: 24px;
   --text-2xl-line-height: 30px;
@@ -182,9 +182,9 @@
   --text-5xl-font-size: 48px;
   --text-5xl-line-height: 52px;
   --text-5xl-letter-spacing: -1px;
-  --text-6xl-font-size: 60px;
-  --text-6xl-line-height: 60px;
-  --text-6xl-letter-spacing: -1.4px;
+  --text-6xl-font-size: 56px;
+  --text-6xl-line-height: 62px;
+  --text-6xl-letter-spacing: -2.2px;
   --text-7xl-font-size: 72px;
   --text-7xl-line-height: 76px;
   --text-7xl-letter-spacing: -2.4px;
