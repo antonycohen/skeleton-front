@@ -45,4 +45,3 @@ describe('useAiChat thinking text', () => {
     expect(hook.result.current.thinkingText).toBe('Saving the document...');
   });
 });
-
