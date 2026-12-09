@@ -1,5 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { mock, organizationMembersAsEditor, type ScreenParameters } from '@skeleton/storybook-support';
+import {
+  mock,
+  organizationMembersAsEditor,
+  organizationMembersWithScim,
+  workspaceWithScim,
+  type ScreenParameters,
+} from '@skeleton/storybook-support';
 import { TeamsRoutes } from '../../routes/teams-routes';
 
 const MEMBERS = '/organizations/:organizationId/members';
@@ -31,6 +37,14 @@ export const PendingInvitations: Story = {
 /** Seen by an editor: the API leaves the security attributes out. */
 export const AsEditor: Story = {
   parameters: { msw: [mock.collection(MEMBERS, organizationMembersAsEditor)] },
+};
+
+/**
+ * SCIM on: the members the directory manages carry its badge, a deactivated one reads so, and the
+ * row actions it owns (suspend, remove, a mapped role) say why they are unavailable.
+ */
+export const DirectoryManaged: Story = {
+  parameters: { workspace: workspaceWithScim, msw: [mock.collection(MEMBERS, organizationMembersWithScim)] },
 };
 
 export const Loading: Story = { parameters: { msw: [mock.loading(MEMBERS)] } };

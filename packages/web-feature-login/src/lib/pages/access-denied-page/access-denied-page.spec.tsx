@@ -54,6 +54,12 @@ describe('AccessDeniedPage', () => {
     expect(screen.getByText('Your session was ended. Sign in again to continue.')).toBeTruthy();
   });
 
+  it('says a deactivated account in plain words', () => {
+    renderDenied('?error=access_denied&error_description=account_deactivated');
+
+    expect(screen.getByText('Your account has been deactivated by your organization.')).toBeTruthy();
+  });
+
   it('falls back to a generic description', () => {
     renderDenied('?error=server_error');
 

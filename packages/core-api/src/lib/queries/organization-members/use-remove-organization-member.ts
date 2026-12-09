@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { ApiError, skeletonApi } from '../../api';
+import { refreshMembersOnConflict } from './refresh-members-on-conflict';
 
 export type RemoveOrganizationMemberParams = {
   organizationId: string;
@@ -25,7 +26,7 @@ export const useRemoveOrganizationMember = (
     'mutationFn'
   >,
 ) => {
-  const { onSuccess, ...restOptions } = options || {};
+  const { onSuccess, onError, ...restOptions } = options || {};
 
   const queryClient = useQueryClient();
 
@@ -39,6 +40,10 @@ export const useRemoveOrganizationMember = (
         queryKey: ['organization-member', args[1].organizationId, args[1].memberId],
       });
       onSuccess?.(...args);
+    },
+    onError: (...args) => {
+      refreshMembersOnConflict(queryClient, args[0], args[1].organizationId);
+      onError?.(...args);
     },
     ...restOptions,
   });

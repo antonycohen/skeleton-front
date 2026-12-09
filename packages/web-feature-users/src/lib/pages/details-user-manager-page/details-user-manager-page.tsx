@@ -26,6 +26,7 @@ import { useTranslation } from '@skeleton/core-translations';
 import { UserStatusBadge } from '../shared';
 import { UserWorkspacesSection } from './components/user-workspaces-section';
 import { ResetUserMfaModal } from './modals/reset-user-mfa-modal';
+import { SignInBlockCard } from './components/sign-in-block-card';
 
 function getInitials(user: Pick<ReadUser, 'firstName' | 'lastName' | 'email'>): string {
   const first = user.firstName?.trim()?.[0] ?? '';
@@ -73,6 +74,9 @@ export function UserDetailManagerPage() {
       // Filled for the user themself and for back-office super admins only
       mfaEnabled: null,
       mfaEnabledAt: null,
+      // Account-wide block set by a workspace's directory (SCIM); back-office super admins only
+      signInBlockedAt: null,
+      signInBlockedBy: null,
       createdAt: null,
       updatedAt: null,
       localizationPreferences: null,
@@ -182,6 +186,8 @@ export function UserDetailManagerPage() {
             </span>
           </div>
         </div>
+
+        {user.signInBlockedAt && <SignInBlockCard user={user} formatDate={formatDate} />}
 
         <Card>
           <CardHeader>

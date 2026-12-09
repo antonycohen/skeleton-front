@@ -21,6 +21,8 @@
   "teams.statuses.accepted": "Active",
   "teams.statuses.invited": "Pending",
   "teams.statuses.suspended": "Suspended",
+  "teams.statuses.deactivatedByDirectory": "Deactivated by directory",
+  "teams.statuses.suspendedOrDeactivated": "Suspended or deactivated by directory",
   "teams.columns.member": "Member",
   "teams.columns.joined": "Joined",
   "teams.mfa.on": "On",
@@ -50,5 +52,10 @@
   "teams.suspend.confirm": "Suspend",
   "teams.unsuspend.success": "Member access restored",
   "teams.unsuspend.error": "Failed to restore member access",
-  "teams.unsuspend.description": "They will regain access to the workspace"
+  "teams.unsuspend.description": "They will regain access to the workspace",
+  "teams.directory.column": "Directory",
+  "teams.directory.badge": "Directory",
+  "teams.directory.tooltip": "Managed by your identity provider",
+  "teams.directory.managedReason": "Manage this person in your identity provider",
+  "teams.directory.roleSetReason": "Role set by the directory group mapping"
 }

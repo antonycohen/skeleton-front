@@ -40,6 +40,11 @@ export const readOrganizationMemberSchema = z.object({
   // Whether the account is bound to the workspace's SSO connection (signed in through it at least
   // once). Same visibility as mfaEnabled: null for everyone but the workspace's admins.
   ssoLinked: z.boolean().nullable(),
+  // Whether the workspace's directory manages the member over SCIM, and whether a directory group
+  // mapping sets their role. Populated for viewers who may read the SCIM settings (the workspace's
+  // admins, back-office super admins), null for everyone else.
+  scimManaged: z.boolean().nullable(),
+  roleManaged: z.boolean().nullable(),
   createdAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime().nullable(),
 });

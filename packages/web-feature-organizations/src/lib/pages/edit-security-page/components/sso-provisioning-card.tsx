@@ -13,6 +13,7 @@ import {
 } from '@skeleton/core-api-models';
 import { useSsoProvisioningForm } from '../hooks/use-sso-provisioning-form';
 import { useTranslation } from '@skeleton/core-translations';
+import { SECURITY_CARD_ANCHORS } from '../security-card-anchors';
 
 const { ControlledSelectInput, ControlledSwitchInput } =
   createConnectedInputHelpers<SsoProvisioningFormValues>();
@@ -50,7 +51,7 @@ export function SsoProvisioningCard({
   const rootError = tIfKey(form.formState.errors.root?.message);
 
   return (
-    <Card>
+    <Card id={SECURITY_CARD_ANCHORS.ssoProvisioning} tabIndex={-1}>
       <CardHeader>
         <CardTitle size="lg">
           {t('security.provisioning.title')}

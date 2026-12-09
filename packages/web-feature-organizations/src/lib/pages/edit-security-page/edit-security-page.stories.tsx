@@ -4,9 +4,13 @@ import {
   daysAgo,
   mock,
   organizationMembersAsEditor,
+  scimSettingsOff,
+  scimSettingsOn,
+  scimTokens,
   ssoDraftConnection,
   ssoSamlConnection,
   workspace,
+  workspaceWithScim,
   workspaceWithSso,
   type ScreenParameters,
 } from '@skeleton/storybook-support';
@@ -15,6 +19,7 @@ import { SecurityRoutes } from '../../routes/security-routes';
 const MEMBERS = '/organizations/:organizationId/members';
 const SSO_CONNECTION = '/organizations/:organizationId/sso-connection';
 const OWN_MFA = '/users/:userId/mfa';
+const SCIM = '/organizations/:organizationId/scim';
 
 const mfaStatus = (overrides: Partial<MfaStatus>): MfaStatus => ({
   enabled: false,
@@ -86,9 +91,28 @@ export const SsoLoadFailed: Story = {
   },
 };
 
-/** A member who is not an admin: read-only, single sign-on summarised. */
+/** SCIM provisioning on: the base URL, two tokens (one unused for 90 days) and the directory groups mapped to roles. */
+export const ScimEnabled: Story = {
+  parameters: {
+    workspace: workspaceWithScim,
+    msw: [ownMfaEnabled, mock.body(SCIM, scimSettingsOn), mock.collection(`${SCIM}/tokens`, scimTokens)],
+  },
+};
+
+/** SCIM cannot be switched on yet: each missing prerequisite links to the card where it is done. */
+export const ScimPrerequisitesMissing: Story = {
+  parameters: {
+    workspace: { ...workspaceWithSso, ssoStatus: 'tested' },
+    msw: [
+      ownMfaEnabled,
+      mock.body(SCIM, { ...scimSettingsOff, unmetPrerequisites: ['no_verified_domain', 'connection_not_enabled'] }),
+    ],
+  },
+};
+
+/** A member who is not an admin: read-only, single sign-on and SCIM summarised. */
 export const NotAdmin: Story = {
-  parameters: { workspace: workspaceWithSso, msw: [ownMfaEnabled, mock.collection(MEMBERS, organizationMembersAsEditor)] },
+  parameters: { workspace: workspaceWithScim, msw: [ownMfaEnabled, mock.collection(MEMBERS, organizationMembersAsEditor)] },
 };
 
 export const Loading: Story = { parameters: { msw: [ownMfaEnabled, mock.loading(MEMBERS)] } };

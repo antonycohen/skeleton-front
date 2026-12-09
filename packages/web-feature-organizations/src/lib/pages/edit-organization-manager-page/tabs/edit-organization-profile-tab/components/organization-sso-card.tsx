@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { useGetSsoConnection, useGetSsoDomains } from '@skeleton/core-api';
 import { ReadSsoDomain, SsoConnectionStatus } from '@skeleton/core-api-models';
 import {
@@ -23,6 +23,8 @@ import {
 } from '../../../../../hooks/use-members-on-verified-domains-count';
 import { SsoEnforcementModal } from '../../../../../modals/sso-enforcement-modal';
 import { OrganizationSsoAvailabilityModal } from './organization-sso-availability-modal';
+import { OrganizationScimState } from './organization-scim-state';
+import { StateRow as Row } from './state-row';
 
 const statusBadges: Record<
   SsoConnectionStatus,
@@ -42,13 +44,6 @@ const protocolLabels: Record<string, string> = {
 const formatDay = (value: string | null | undefined) =>
   value ? format(new Date(value), 'dd/MM/yyyy') : null;
 
-/** One line of a read-only state block: a label, and its value on the right. */
-const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex items-start justify-between gap-4 border-t py-3 first:border-t-0">
-    <span className="label">{label}</span>
-    <div className="text-right body text-muted-foreground">{children}</div>
-  </div>
-);
 
 const DomainList = ({ domains }: { domains: ReadSsoDomain[] }) => (
   <div className="flex flex-wrap justify-end gap-1">
@@ -207,6 +202,8 @@ const OrganizationSsoState = ({ organizationId }: { organizationId: string }) =>
           </Row>
         )}
       </div>
+
+      <OrganizationScimState organizationId={organizationId} />
 
       {/* Support can lift a requirement that locks a workspace out, and nothing else: the API
           answers 403 on every other write of the connection, so no other action is offered. */}

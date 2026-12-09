@@ -16,6 +16,7 @@ import {
 } from '../../../hooks/use-members-on-verified-domains-count';
 import { SsoEnforcementModal } from '../../../modals/sso-enforcement-modal';
 import { useSsoTestSignIn } from '../hooks/use-sso-test-sign-in';
+import { ScimProvisioningCard } from './scim-provisioning-card';
 import { SsoCertificatesCard } from './sso-certificates-card';
 import { SsoIdentityProviderCard } from './sso-identity-provider-card';
 import { SsoProvisioningCard } from './sso-provisioning-card';
@@ -205,6 +206,12 @@ export function SsoSection({
           connection={connection}
         />
       )}
+
+      {/* Rendered with or without a connection: what SCIM still waits for is its own first line. */}
+      <ScimProvisioningCard
+        organizationId={organizationId}
+        jitEnabled={connection?.jitEnabled}
+      />
 
       {pendingEnforced !== null && (
         <SsoEnforcementModal

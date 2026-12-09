@@ -25,6 +25,7 @@ import { GlobeIcon, RefreshCcwIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from '@skeleton/core-translations';
 import { RemoveSsoDomainModal } from '../modals/remove-sso-domain-modal';
+import { SECURITY_CARD_ANCHORS } from '../security-card-anchors';
 
 
 const statusVariants: Record<
@@ -125,7 +126,7 @@ export function SsoVerifiedDomainsCard({
   const addError = validationError ?? createDomain.error?.error ?? null;
 
   return (
-    <Card>
+    <Card id={SECURITY_CARD_ANCHORS.ssoVerifiedDomains} tabIndex={-1}>
       <CardHeader>
         <CardTitle size="lg">{t('security.domains.title')}</CardTitle>
         <CardDescription>{t('security.domains.description')}</CardDescription>

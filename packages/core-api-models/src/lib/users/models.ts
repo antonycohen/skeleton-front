@@ -40,6 +40,10 @@ export const readUserSchema = z.object({
   // clears it. The user themself only. Asked for in a query of its own, never with other fields: an
   // API that doesn't know it yet refuses the whole request (400).
   deletionCancelledAt: z.iso.datetime().nullable(),
+  // Account-wide sign-in block set by a workspace's directory (SCIM): since when, and which
+  // workspace (organization id). Populated for back-office super admins only, null otherwise.
+  signInBlockedAt: z.iso.datetime().nullable(),
+  signInBlockedBy: z.uuid().nullable(),
   createdAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime().nullable(),
   localizationPreferences: z.object({

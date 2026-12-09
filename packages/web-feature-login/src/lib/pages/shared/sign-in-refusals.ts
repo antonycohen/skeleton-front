@@ -20,6 +20,25 @@ export const SIGN_IN_REFUSALS = {
 
 export type SignInRefusal = keyof typeof SIGN_IN_REFUSALS;
 
+/**
+ * The refusals of the account itself: final, a retry would be refused again, so they end on the
+ * denied page in plain words rather than as the server's token.
+ *
+ * - `account_deactivated`: the account is barred from signing in (deactivated by a workspace's
+ *   directory, or blocked by an administrator). The API answers it too, on a token still in hand.
+ */
+export const ACCOUNT_REFUSALS = {
+  account_deactivated: { i18nKey: 'login.refusal.accountDeactivated' },
+} as const;
+
+export type AccountRefusal = keyof typeof ACCOUNT_REFUSALS;
+
+/** The account refusal a string names, or `null` for anything else. */
+export const asAccountRefusal = (value: unknown): AccountRefusal | null =>
+  typeof value === 'string' && Object.hasOwn(ACCOUNT_REFUSALS, value)
+    ? (value as AccountRefusal)
+    : null;
+
 /** The refusals for which the portal can route the address straight to its identity provider. */
 const SSO_REFUSALS: ReadonlySet<SignInRefusal> = new Set<SignInRefusal>([
   'sso_required',

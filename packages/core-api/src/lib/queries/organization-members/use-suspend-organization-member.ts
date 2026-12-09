@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query';
 import { OrganizationMember } from '@skeleton/core-api-models';
 import { ApiError, skeletonApi } from '../../api';
+import { refreshMembersOnConflict } from './refresh-members-on-conflict';
 
 export type SuspendOrganizationMemberParams = {
   organizationId: string;
@@ -26,7 +27,7 @@ export const useSuspendOrganizationMember = (
     'mutationFn'
   >,
 ) => {
-  const { onSuccess, ...restOptions } = options || {};
+  const { onSuccess, onError, ...restOptions } = options || {};
 
   const queryClient = useQueryClient();
 
@@ -40,6 +41,10 @@ export const useSuspendOrganizationMember = (
         queryKey: ['organization-member', args[1].organizationId, args[1].memberId],
       });
       onSuccess?.(...args);
+    },
+    onError: (...args) => {
+      refreshMembersOnConflict(queryClient, args[0], args[1].organizationId);
+      onError?.(...args);
     },
     ...restOptions,
   });

@@ -16,6 +16,7 @@ export * from './lib/prices';
 export * from './lib/product-groups';
 export * from './lib/products';
 export * from './lib/quotas';
+export * from './lib/scim';
 export * from './lib/service-accounts';
 export * from './lib/sso-certificates';
 export * from './lib/sso-connections';

@@ -103,4 +103,12 @@ export class UsersEndpoint {
   async endAllSessions(userId: string): Promise<void> {
     return this.client.delete<void>(`/api/v1/users/${userId}/sessions`);
   }
+
+  /**
+   * Back office only (super admin): lifts the account-wide sign-in block a workspace's directory set
+   * (SCIM). 204, idempotent.
+   */
+  async liftSignInBlock(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sign-in-block`);
+  }
 }

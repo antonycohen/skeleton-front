@@ -61,5 +61,16 @@
   "adminUsers.resetMfa.warning": "Son application d'authentification et ses codes de récupération cessent immédiatement de fonctionner. Si l'authentification à deux facteurs lui est imposée, il devra la configurer à nouveau à sa prochaine connexion ; d'ici là, son mot de passe seul suffit pour se connecter. Ne le faites qu'après avoir vérifié l'identité de la personne.",
   "adminUsers.resetMfa.submit": "Réinitialiser la 2FA",
   "adminUsers.resetMfa.success": "Authentification à deux facteurs réinitialisée",
-  "adminUsers.resetMfa.failure": "Échec de la réinitialisation de l'authentification à deux facteurs"
+  "adminUsers.resetMfa.failure": "Échec de la réinitialisation de l'authentification à deux facteurs",
+  "adminUsers.signInBlock.title": "Connexion bloquée",
+  "adminUsers.signInBlock.description": "L'annuaire d'un espace de travail a déprovisionné cette personne : elle ne peut plus du tout se connecter tant que le blocage n'est pas levé.",
+  "adminUsers.signInBlock.lift": "Lever le blocage de connexion",
+  "adminUsers.signInBlock.since": "Bloquée depuis",
+  "adminUsers.signInBlock.by": "Bloquée par l'annuaire de",
+  "adminUsers.signInBlock.unknownWorkspace": "un espace de travail inconnu",
+  "adminUsers.liftSignInBlock.title": "Lever le blocage de connexion ?",
+  "adminUsers.liftSignInBlock.user": "Utilisateur : {user}",
+  "adminUsers.liftSignInBlock.warning": "L'annuaire de {workspace} a bloqué ce compte en déprovisionnant la personne. Une fois le blocage levé, elle peut de nouveau se connecter à chaque espace de travail dont elle est encore membre ; son appartenance à {workspace} reste suspendue. Ne le faites qu'après avoir vérifié l'identité de la personne en suivant la procédure du support.",
+  "adminUsers.liftSignInBlock.success": "Blocage de connexion levé",
+  "adminUsers.liftSignInBlock.failure": "Échec de la levée du blocage de connexion"
 }

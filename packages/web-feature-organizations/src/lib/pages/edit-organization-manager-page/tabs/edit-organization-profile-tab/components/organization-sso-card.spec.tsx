@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ReadSsoConnection, ReadSsoDomain } from '@skeleton/core-api-models';
+import {
+  ReadScimSettings,
+  ReadScimToken,
+  ReadSsoConnection,
+  ReadSsoDomain,
+} from '@skeleton/core-api-models';
 
 const availabilityMutate = vi.fn();
 const enforcementMutate = vi.fn();
@@ -12,6 +17,12 @@ let connectionState: {
 } = { data: undefined, isLoading: false, error: null };
 let domainRows: ReadSsoDomain[] = [];
 let memberRows: { id: string; status: string; email: string }[] = [];
+let scimState: {
+  data?: Partial<ReadScimSettings>;
+  isLoading: boolean;
+  error: { httpCode: number; error: string } | null;
+} = { data: undefined, isLoading: false, error: null };
+let scimTokenRows: Partial<ReadScimToken>[] = [];
 
 vi.mock('@skeleton/core-api', () => ({
   useGetSsoConnection: () => connectionState,
@@ -21,6 +32,11 @@ vi.mock('@skeleton/core-api', () => ({
   }),
   useGetOrganizationMembers: () => ({
     data: { data: memberRows, pagination: { count: memberRows.length } },
+    isLoading: false,
+  }),
+  useGetScimSettings: () => scimState,
+  useGetScimTokens: () => ({
+    data: { data: scimTokenRows, pagination: { count: scimTokenRows.length } },
     isLoading: false,
   }),
   useUpdateOrganizationSsoAvailability: () => ({
@@ -65,6 +81,8 @@ beforeEach(() => {
   connectionState = { data: undefined, isLoading: false, error: null };
   domainRows = [];
   memberRows = [];
+  scimState = { data: undefined, isLoading: false, error: { httpCode: 404, error: 'Not found' } };
+  scimTokenRows = [];
 });
 
 describe('OrganizationSsoCard', () => {
@@ -219,5 +237,53 @@ describe('OrganizationSsoCard', () => {
     renderCard();
 
     expect(screen.getByText('No identity provider described yet.')).toBeTruthy();
+  });
+
+  describe('SCIM provisioning', () => {
+    beforeEach(() => {
+      connectionState = { data: connection(), isLoading: false, error: null };
+    });
+
+    it('shows whether it is on, the users and groups the directory manages, and the tokens’ last use', () => {
+      scimState = {
+        data: {
+          id: ORGANIZATION_ID,
+          enabled: true,
+          lastRequestAt: null,
+          managedUserCount: 42,
+          deactivatedUserCount: 3,
+          groupCount: 5,
+        },
+        isLoading: false,
+        error: null,
+      };
+      scimTokenRows = [
+        {
+          id: 't1',
+          createdAt: '2026-09-01T10:00:00Z',
+          lastUsedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+          lastUsedIp: '203.0.113.7',
+          unused: false,
+        },
+        { id: 't2', createdAt: '2026-09-10T10:00:00Z', lastUsedAt: null, unused: false },
+      ];
+
+      renderCard();
+
+      expect(screen.getByText('Provisioning (SCIM)')).toBeTruthy();
+      expect(screen.getByText('42 users, 3 deactivated by the directory')).toBeTruthy();
+      expect(screen.getByText('5 groups')).toBeTruthy();
+      expect(
+        screen.getByText(/Created 01\/09\/2026 · last used 5 minutes ago from 203\.0\.113\.7/),
+      ).toBeTruthy();
+      expect(screen.getByText(/Created 10\/09\/2026 · never used/)).toBeTruthy();
+    });
+
+    it('says it is unavailable while single sign-on is off', () => {
+      renderCard();
+
+      expect(screen.getByText('Unavailable while single sign-on is off')).toBeTruthy();
+      expect(screen.queryByText('SCIM tokens')).toBeNull();
+    });
   });
 });

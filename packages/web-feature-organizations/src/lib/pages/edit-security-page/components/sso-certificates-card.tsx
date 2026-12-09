@@ -23,7 +23,7 @@ import {
   useDeleteSsoCertificate,
   useImportSsoConnectionMetadata,
 } from '@skeleton/core-api';
-import { format } from 'date-fns';
+import { formatDate } from '../format-date';
 import { RefreshCcwIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { certificateExpiryState } from '../certificate-expiry';
@@ -40,9 +40,6 @@ export type SsoCertificatesCardProps = {
   organizationId: string;
   connection: ReadSsoConnection;
 };
-
-const formatDate = (value: string | null | undefined) =>
-  value ? format(new Date(value), 'dd/MM/yyyy') : '—';
 
 /** Enough of a fingerprint to tell two certificates apart in a dialog or a label. */
 const shortFingerprint = (fingerprint: string | null | undefined) => {

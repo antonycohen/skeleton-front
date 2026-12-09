@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Button, ErrorPlaceholder } from '@skeleton/web-components';
 import { useStaticAssetsUrl } from '@skeleton/core-utils';
 import { useTranslation } from '@skeleton/core-translations';
-import { asSignInRefusal, SIGN_IN_REFUSALS } from '../shared';
+import { ACCOUNT_REFUSALS, asAccountRefusal, asSignInRefusal, SIGN_IN_REFUSALS } from '../shared';
 
 /** Wording for the errors this app raises itself (the authorization server sends its own `error_description`). */
 const LOCAL_ERROR_DESCRIPTIONS: Record<string, { i18nKey: string }> = {
@@ -26,11 +26,14 @@ export const AccessDeniedPage = () => {
   // this page (a link opened again, a retry already spent): say it in words rather than show the
   // server's token.
   const refusal = asSignInRefusal(rawDescription);
+  const accountRefusal = asAccountRefusal(rawDescription);
   const localDescription = LOCAL_ERROR_DESCRIPTIONS[error];
   const description = refusal
     ? t(SIGN_IN_REFUSALS[refusal].i18nKey)
-    : (rawDescription ??
-      (localDescription ? t(localDescription.i18nKey) : t('login.denied.defaultDescription')));
+    : accountRefusal
+      ? t(ACCOUNT_REFUSALS[accountRefusal].i18nKey)
+      : (rawDescription ??
+        (localDescription ? t(localDescription.i18nKey) : t('login.denied.defaultDescription')));
 
   return (
     <div className="h-screen">

@@ -24,6 +24,9 @@ export type OrganizationRef = z.infer<typeof organizationRefSchema>;
 export const ssoWorkspaceStatusEnum = z.enum(['none', 'draft', 'tested', 'enabled', 'enforced']);
 export type SsoWorkspaceStatus = z.infer<typeof ssoWorkspaceStatusEnum>;
 
+export const scimWorkspaceStatusEnum = z.enum(['disabled', 'enabled']);
+export type ScimWorkspaceStatus = z.infer<typeof scimWorkspaceStatusEnum>;
+
 // Terms acceptance. The documents, their versions and their pages come from the API
 // (`app.legal` on the backend): the apps never type a version. Documents are lists of
 // `{ document, version }` rather than maps keyed by document, so that the client's key re-casing never
@@ -118,6 +121,9 @@ export const readOrganizationSchema = z.object({
   // Where the workspace stands with single sign-on, for every member to see: `none` without a
   // connection, else the connection's lifecycle. The connection itself is admin-only.
   ssoStatus: ssoWorkspaceStatusEnum.nullable(),
+  // Whether the workspace's directory manages its members over SCIM, for every member to see: the
+  // switch as stored. The SCIM settings themselves (base URL, tokens) are admin-only.
+  scimStatus: scimWorkspaceStatusEnum.nullable(),
   createdAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime().nullable(),
   deleteAt: z.iso.datetime().nullable(),

@@ -7,6 +7,7 @@
   "login.refusal.ssoRequired": "This workspace signs its members in through its own identity provider. Sign in there to continue.",
   "login.refusal.ssoSessionExpired": "Your single sign-on session has expired. Sign in through your identity provider again.",
   "login.refusal.sessionRevoked": "Your session was ended. Sign in again to continue.",
+  "login.refusal.accountDeactivated": "Your account has been deactivated by your organization.",
   "login.callback.failedTitle": "Sign-in could not be completed",
   "login.callback.linkExpired": "The sign-in link has expired or was already used.",
   "login.callback.tryAgain": "Try again",

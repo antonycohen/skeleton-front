@@ -11,6 +11,7 @@ import {ProductGroupsEndpoint} from './endpoints/product-groups';
 import {QuotasEndpoint} from './endpoints/quotas';
 import {QuotaTransactionsEndpoint} from './endpoints/quota-transactions';
 import {ProductsEndpoint} from './endpoints/products';
+import {ScimEndpoint} from './endpoints/scim';
 import {ServiceAccountsEndpoint} from './endpoints/service-accounts';
 import {SsoCertificatesEndpoint} from './endpoints/sso-certificates';
 import {SsoConnectionsEndpoint} from './endpoints/sso-connections';
@@ -33,6 +34,7 @@ class SkeletonApi {
   public readonly products: ProductsEndpoint;
   public readonly quotas: QuotasEndpoint;
   public readonly quotaTransactions: QuotaTransactionsEndpoint;
+  public readonly scim: ScimEndpoint;
   public readonly serviceAccounts: ServiceAccountsEndpoint;
   public readonly ssoCertificates: SsoCertificatesEndpoint;
   public readonly ssoConnections: SsoConnectionsEndpoint;
@@ -55,6 +57,7 @@ class SkeletonApi {
     this.products = new ProductsEndpoint(this.client);
     this.quotas = new QuotasEndpoint(this.client);
     this.quotaTransactions = new QuotaTransactionsEndpoint(this.client);
+    this.scim = new ScimEndpoint(this.client);
     this.serviceAccounts = new ServiceAccountsEndpoint(this.client);
     this.ssoCertificates = new SsoCertificatesEndpoint(this.client);
     this.ssoConnections = new SsoConnectionsEndpoint(this.client);

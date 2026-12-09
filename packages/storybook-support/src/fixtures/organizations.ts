@@ -3,6 +3,9 @@ import {
   readOrganizationSchema,
   readQuotaSchema,
   readQuotaTransactionSchema,
+  readScimGroupMappingSchema,
+  readScimSettingsSchema,
+  readScimTokenSchema,
   readServiceAccountSchema,
   readSsoCertificateSchema,
   readSsoConnectionSchema,
@@ -242,6 +245,88 @@ export const ssoSamlConnection = make(readSsoConnectionSchema, {
 
 /** The open workspace, entitled to single sign-on, its connection enabled. */
 export const workspaceWithSso: ReadOrganization = { ...workspace, ssoAvailable: true, ssoStatus: 'enabled' };
+
+// === SCIM provisioning ===
+
+/** SCIM on the open workspace: switched off, nothing missing to switch it on. */
+export const scimSettingsOff = make(readScimSettingsSchema, {
+  id: WORKSPACE_ID,
+  enabled: false,
+  baseUrl: 'https://api.example.com/scim/v2/acme',
+  unmetPrerequisites: [],
+  lastRequestAt: null,
+  managedUserCount: 0,
+  deactivatedUserCount: 0,
+  groupCount: 0,
+});
+
+/** SCIM switched on, the identity provider calling it a few minutes ago. */
+export const scimSettingsOn = {
+  ...scimSettingsOff,
+  enabled: true,
+  lastRequestAt: daysAgo(0.004),
+  managedUserCount: 5,
+  deactivatedUserCount: 1,
+  groupCount: 3,
+};
+
+/** Two tokens, the most a workspace holds: the one in use, and an old one never used since. */
+export const scimTokens = [
+  make(readScimTokenSchema, {
+    id: id(401),
+    createdAt: daysAgo(120),
+    createdBy: userRef,
+    lastUsedAt: null,
+    lastUsedIp: null,
+    unused: true,
+  }),
+  make(readScimTokenSchema, {
+    id: id(402),
+    createdAt: daysAgo(12),
+    createdBy: userRef,
+    lastUsedAt: daysAgo(0.004),
+    lastUsedIp: '203.0.113.7',
+    unused: false,
+  }),
+];
+
+/** The groups the directory pushed: two mapped to a role, one to nothing. */
+export const scimGroupMappings = [
+  make(readScimGroupMappingSchema, {
+    groupId: id(411),
+    displayName: 'Engineering',
+    externalId: '00g1engineering',
+    memberCount: 12,
+    role: 'editor',
+    updatedAt: daysAgo(10),
+  }),
+  make(readScimGroupMappingSchema, {
+    groupId: id(412),
+    displayName: 'Workspace admins',
+    externalId: '00g2admins',
+    memberCount: 2,
+    role: 'admin',
+    updatedAt: daysAgo(10),
+  }),
+  make(readScimGroupMappingSchema, {
+    groupId: id(413),
+    displayName: 'Contractors',
+    externalId: '00g3contractors',
+    memberCount: 4,
+    role: null,
+    updatedAt: daysAgo(3),
+  }),
+];
+
+/** The open workspace with SCIM on: every member is managed by the directory, the editors' roles by a group. */
+export const workspaceWithScim: ReadOrganization = { ...workspaceWithSso, scimStatus: 'enabled' };
+
+/** Acme's team as the directory manages it: the accepted members provisioned, the editors' role mapped, Marc deactivated. */
+export const organizationMembersWithScim = organizationMembers.map((m) => ({
+  ...m,
+  scimManaged: m.status !== 'invited',
+  roleManaged: m.status !== 'invited' && m.role === 'editor',
+}));
 
 // === Workspaces ===
 
