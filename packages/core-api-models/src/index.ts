@@ -22,3 +22,4 @@ export * from './lib/sso-connections';
 export * from './lib/sso-domains';
 export * from './lib/subscriptions';
 export * from './lib/users';
+export * from './lib/workspace-archives';

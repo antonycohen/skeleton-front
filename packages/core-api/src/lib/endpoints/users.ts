@@ -9,7 +9,8 @@ import {
   UpdateLocalizationPreferences,
   UpdateNotificationsPreferences,
   UpdateUserInfo,
-  User
+  User,
+  UserDeletionSchedule
 } from '@skeleton/core-api-models';
 import {ApiClient} from '../api-client/api-client';
 import {ApiCollectionResponse, GetCollectionQueryParams, GetQueryByIdParams} from '../types';
@@ -43,8 +44,17 @@ export class UsersEndpoint {
     return this.client.post<void>(`/api/v1/users/${userId}/change-password-request`, body);
   }
 
-  async deleteUser(userId: string): Promise<void> {
-    return this.client.delete<void>(`/api/v1/users/${userId}`);
+  /**
+   * Schedules the deletion of the account and signs it out everywhere (this token included). Answers
+   * the date: signing in again before it cancels the deletion.
+   */
+  async deleteUser(userId: string): Promise<UserDeletionSchedule> {
+    return this.client.delete<UserDeletionSchedule>(`/api/v1/users/${userId}`);
+  }
+
+  /** The app told the user their sign-in cancelled the deletion of their account: not told again. 204. */
+  async acknowledgeDeletionCancellation(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/deletion-cancellation`);
   }
 
   // --- Two-factor authentication (TOTP). Self-service: the token must belong to userId (resetMfa excepted). ---

@@ -18,6 +18,7 @@ import {
 } from '@skeleton/core-api-models';
 import { daysAgo, daysFromNow, make, uuid } from './make';
 import { connectedUser, USER_ID, workspace, WORKSPACE_ID, workspaces } from './session';
+import { organizationTerms } from './terms';
 
 const id = (n: number) => uuid(n, '4a000000');
 
@@ -289,6 +290,7 @@ export const backOfficeOrganization = organization(21, {
   ssoStatus: 'enforced',
   statistics: stats(14),
   activeQuotas: workspace.activeQuotas,
+  terms: organizationTerms.acceptedWithHistory,
   subscription: { ...workspace.subscription, id: 'sub_globex', organizationId: id(21) } as ReadOrganization['subscription'],
 });
 

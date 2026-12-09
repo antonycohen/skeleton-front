@@ -22,7 +22,6 @@
   "adminUsers.edit.submit": "Envoyer",
   "adminUsers.detail.notFoundTitle": "Utilisateur introuvable",
   "adminUsers.detail.notFoundDescription": "Cet utilisateur n'a pas pu être chargé.",
-  "adminUsers.detail.fallbackName": "Utilisateur",
   "adminUsers.detail.createdUpdated": "Créé le {created} · Mis à jour le {updated}",
   "adminUsers.detail.account.title": "Compte",
   "adminUsers.detail.account.description": "Informations principales du compte.",

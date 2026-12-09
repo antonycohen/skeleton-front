@@ -17,6 +17,7 @@ import {SsoConnectionsEndpoint} from './endpoints/sso-connections';
 import {SsoDomainsEndpoint} from './endpoints/sso-domains';
 import {SubscriptionsEndpoint} from './endpoints/subscriptions';
 import {UsersEndpoint} from './endpoints/users';
+import {WorkspaceArchivesEndpoint} from './endpoints/workspace-archives';
 
 class SkeletonApi {
   private readonly client: ApiClient;
@@ -38,6 +39,7 @@ class SkeletonApi {
   public readonly ssoDomains: SsoDomainsEndpoint;
   public readonly subscriptions: SubscriptionsEndpoint;
   public readonly users: UsersEndpoint;
+  public readonly workspaceArchives: WorkspaceArchivesEndpoint;
 
   constructor(config: ApiClientConfig) {
     this.client = new ApiClient(config);
@@ -59,6 +61,7 @@ class SkeletonApi {
     this.ssoDomains = new SsoDomainsEndpoint(this.client);
     this.subscriptions = new SubscriptionsEndpoint(this.client);
     this.users = new UsersEndpoint(this.client);
+    this.workspaceArchives = new WorkspaceArchivesEndpoint(this.client);
   }
 }
 

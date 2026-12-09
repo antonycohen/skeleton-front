@@ -100,6 +100,9 @@ Every request to the API goes to `VITE_API_URL` (`https://api.storybook.local`) 
 - Story overrides go in `parameters.msw` and win over the defaults:
   `mock.loading(path)`, `mock.empty(path)`, `mock.error(path, status)`, `mock.body(path, body)`,
   `mock.collection(path, items)`, or any `http.get(api(...), …)` handler.
+- Terms: every workspace fixture has accepted them, so no story meets the terms
+  prompt; `organizationTermsHandler(organizationTerms.due)` (or `dueForNonMember`, `exempted`…,
+  `'loading'`) answers a workspace's `fields=…terms…` reads with another state.
 - Fixtures: `make(readXSchema, { …overrides })` fills every key of the read schema with `null`, then
   applies the overrides. Ids: `uuid(n, '<domain prefix>')`. Dates: `daysAgo(n)` / `daysFromNow(n)`
   (fixed "today", so stories never drift).

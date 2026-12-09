@@ -74,5 +74,6 @@
   "validation.user.passwordsMismatch": "Les nouveaux mots de passe ne correspondent pas.",
   "validation.user.repeatPasswordTooLong": "La confirmation du nouveau mot de passe doit comporter au plus 128 caractères.",
   "validation.user.repeatPasswordTooShort": "La confirmation du nouveau mot de passe doit comporter au moins 8 caractères.",
-  "validation.user.totpCodeInvalid": "Saisissez le code à 6 chiffres de votre application d'authentification."
+  "validation.user.totpCodeInvalid": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+  "validation.terms.reasonTooLong": "Le motif ne doit pas dépasser 500 caractères"
 }

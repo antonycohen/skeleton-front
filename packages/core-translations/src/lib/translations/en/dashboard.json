@@ -4,7 +4,7 @@
   "dashboard.deletionCancelled": "Workspace deletion cancelled",
   "dashboard.deletionCancelFailed": "Failed to cancel deletion",
   "dashboard.deletionAlert.title": "This workspace is scheduled for deletion",
-  "dashboard.deletionAlert.description": "Deletion will occur on {date}. All actions are limited to read-only.",
+  "dashboard.deletionAlert.description": "It will be deleted on {date}. Until then it stays fully usable.",
   "dashboard.deletionAlert.cancel": "Cancel deletion",
   "dashboard.welcome.title": "Welcome!",
   "dashboard.welcome.titleWithName": "Welcome {firstName}!",

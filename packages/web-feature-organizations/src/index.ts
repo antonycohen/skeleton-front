@@ -10,3 +10,5 @@ export * from './lib/modals/sso-enforcement-modal';
 export * from './lib/hooks/use-is-workspace-admin';
 export * from './lib/hooks/use-members-on-verified-domains-count';
 export * from './lib/pages/list-user-organizations-page/list-user-organizations-page';
+export * from './lib/components/terms';
+export * from './lib/components/workspace-deletion/workspace-deletion-copy';

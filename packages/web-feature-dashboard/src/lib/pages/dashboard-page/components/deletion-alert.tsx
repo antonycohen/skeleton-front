@@ -8,20 +8,24 @@ interface DeletionAlertProps {
   onCancelDeletion: () => void;
 }
 
+/**
+ * A workspace whose deletion is pending: when, that it stays usable until then, that support can provide an
+ * archive of its data (staff produce it from the back office), and how to cancel. It says what the deletion
+ * modal says (`userWorkspaces.delete.*`), with the same date format.
+ */
 export function DeletionAlert({deleteAt, isPending, onCancelDeletion}: DeletionAlertProps) {
-  const {t} = useTranslation();
+  const {t, intl} = useTranslation();
   return (
     <Alert variant="destructive">
       <CircleAlertIcon />
       <AlertTitle>{t('dashboard.deletionAlert.title')}</AlertTitle>
       <AlertDescription>
-        {t('dashboard.deletionAlert.description', {
-          date: new Date(deleteAt).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          }),
-        })}
+        <p>
+          {t('dashboard.deletionAlert.description', {
+            date: intl.formatDate(new Date(deleteAt), {year: 'numeric', month: 'long', day: 'numeric'}),
+          })}{' '}
+          {t('userWorkspaces.delete.archiveFromSupport')}
+        </p>
       </AlertDescription>
       <AlertAction>
         <Button variant="outline" size="sm" disabled={isPending} onClick={onCancelDeletion}>

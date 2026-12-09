@@ -7,6 +7,7 @@ import {WorkspaceProvider} from "@skeleton/core-workspace";
 import {useGetAppConfiguration, useGetUserOrganizations} from "@skeleton/core-api";
 import {User} from "@skeleton/core-api-models";
 import {JobAlertProvider} from "@skeleton/web-layout";
+import {DeletionCancelledNotice} from "@skeleton/web-feature-users";
 import {NoWorkspacePage} from './no-workspace-page';
 import {useSyncLanguage} from "@skeleton/core-translations";
 
@@ -80,6 +81,8 @@ export const ProtectedRoutes = () => {
   // free of them.
   return (
     <JobAlertProvider>
+      {/* Says once that this sign-in cancelled the deletion scheduled on the account. */}
+      <DeletionCancelledNotice />
       <Routes>
         <Fragment>
           <Route path={'w/:organizationId?/*'} element={<WorkspaceRoutesWrapper />} />

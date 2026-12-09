@@ -17,6 +17,8 @@ import {
   OrganizationDispatcherPage,
   useCreateUserOrganizationModal,
   WorkspacesRoutes,
+  WorkspaceTermsGate,
+  WorkspaceTermsNotice,
 } from "@skeleton/web-feature-organizations";
 import {useGetCurrentWorkspaceId} from "@skeleton/core-workspace";
 import {useTranslation} from "@skeleton/core-translations";
@@ -55,7 +57,7 @@ export const WorkspaceRoutes = () => {
           element={
           <div>
             <UserLayout
-              banner={<PastDueInvoiceBanner />}
+              banner={<><PastDueInvoiceBanner /><WorkspaceTermsNotice /></>}
               cardPlan={<SubscriptionPlanCard />}
               navUserItems={userNavigation}
               connectedUser={connectedUser}
@@ -85,6 +87,8 @@ export const WorkspaceRoutes = () => {
       </Routes>
       <PaywallProRequiredModal />
       <CheckoutSucceedModal />
+      {/* A member accepts the current terms before going on; on every route of the workspace */}
+      <WorkspaceTermsGate />
     </>
 
   );

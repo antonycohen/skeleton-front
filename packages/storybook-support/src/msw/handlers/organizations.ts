@@ -1,4 +1,5 @@
-import { http, type HttpHandler } from 'msw';
+import { delay, http, type HttpHandler } from 'msw';
+import type { ReadOrganizationTerms } from '@skeleton/core-api-models';
 import { api, collection, json } from '../api';
 import {
   BACK_OFFICE_ORGANIZATION_ID,
@@ -20,6 +21,18 @@ import { daysFromNow } from '../../fixtures/make';
 const isBackOffice = (params: Record<string, unknown>) => params['organizationId'] === BACK_OFFICE_ORGANIZATION_ID;
 
 const matches = (value: unknown, term: string) => String(value ?? '').toLowerCase().includes(term.toLowerCase());
+
+/**
+ * `GET /organizations/:id?fields=id,terms…` (the terms prompt, the non-member notice, the back-office card) answered with these terms, any workspace; every other read of the organization
+ * is left to the default handlers. For a story's `parameters.msw`; `'loading'` never answers.
+ */
+export const organizationTermsHandler = (terms: ReadOrganizationTerms | 'loading'): HttpHandler =>
+  http.get(api('/organizations/:organizationId'), async ({ request, params }) => {
+    const fields = new URL(request.url).searchParams.get('fields') ?? '';
+    if (!/(^|,)terms\b/.test(fields)) return undefined;
+    if (terms === 'loading') await delay('infinite');
+    return json({ id: params['organizationId'], terms });
+  });
 
 /** Default handlers for the organizations domain (fixtures in ../../fixtures/organizations.ts). */
 export const organizationsHandlers: HttpHandler[] = [

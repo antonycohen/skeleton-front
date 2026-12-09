@@ -27,5 +27,6 @@
   "common.error": "An error occurred",
   "common.reloadPage": "Reload page",
   "common.language.en": "English",
-  "common.language.fr": "French"
+  "common.language.fr": "French",
+  "common.deletedUser": "Deleted user"
 }

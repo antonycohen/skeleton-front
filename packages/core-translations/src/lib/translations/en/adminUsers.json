@@ -22,7 +22,6 @@
   "adminUsers.edit.submit": "Submit",
   "adminUsers.detail.notFoundTitle": "User not found",
   "adminUsers.detail.notFoundDescription": "This user could not be loaded.",
-  "adminUsers.detail.fallbackName": "User",
   "adminUsers.detail.createdUpdated": "Created {created} · Updated {updated}",
   "adminUsers.detail.account.title": "Account",
   "adminUsers.detail.account.description": "Core account information.",

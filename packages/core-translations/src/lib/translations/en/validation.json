@@ -74,5 +74,6 @@
   "validation.user.passwordsMismatch": "New passwords do not match.",
   "validation.user.repeatPasswordTooLong": "Repeat new password must be at most 128 characters.",
   "validation.user.repeatPasswordTooShort": "Repeat new password must be at least 8 characters.",
-  "validation.user.totpCodeInvalid": "Enter the 6-digit code from your authenticator app."
+  "validation.user.totpCodeInvalid": "Enter the 6-digit code from your authenticator app.",
+  "validation.terms.reasonTooLong": "The reason must not exceed 500 characters"
 }

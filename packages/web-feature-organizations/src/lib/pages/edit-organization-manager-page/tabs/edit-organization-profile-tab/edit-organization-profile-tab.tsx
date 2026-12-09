@@ -17,6 +17,9 @@ import { useTranslation } from '@skeleton/core-translations';
 import { useEditOrganizationProfileForm } from './hooks/use-edit-organization-profile-form';
 import { OrganizationMfaRequirementCard } from './components/organization-mfa-requirement-card';
 import { OrganizationSsoCard } from './components/organization-sso-card';
+import { OrganizationTermsCard } from './components/organization-terms-card';
+import { OrganizationDeletionCard } from './components/organization-deletion-card';
+import { WorkspaceArchiveCard } from './components/workspace-archive/workspace-archive-card';
 
 const TYPE_LABEL_KEYS: Record<string, string> = {
   business: 'adminOrganizations.types.business',
@@ -35,6 +38,8 @@ export const EditOrganizationProfileTab = () => {
       type: null,
       mfaRequired: null,
       ssoAvailable: null,
+      status: null,
+      deleteAt: null,
     },
   });
 
@@ -106,6 +111,20 @@ export const EditOrganizationProfileTab = () => {
         className="mt-8 max-w-4xl"
         organizationId={organizationId}
         ssoAvailable={organization?.ssoAvailable}
+      />
+      <OrganizationTermsCard className="mt-8 max-w-4xl" organizationId={organizationId} />
+      {/* Staff produce the archive a customer asks support for: the app has no screen for it */}
+      <WorkspaceArchiveCard
+        className="mt-8 max-w-4xl"
+        organizationId={organizationId}
+        deleteAt={organization?.deleteAt}
+        status={organization?.status}
+      />
+      <OrganizationDeletionCard
+        className="mt-8 max-w-4xl"
+        organizationId={organizationId}
+        deleteAt={organization?.deleteAt}
+        status={organization?.status}
       />
     </FormProvider>
   );

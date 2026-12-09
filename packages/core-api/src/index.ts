@@ -19,6 +19,9 @@ export * from './lib/queries/organizations/use-remove-organization';
 export * from './lib/queries/organizations/use-cancel-organization-deletion';
 export * from './lib/queries/organizations/use-update-organization-mfa-requirement';
 export * from './lib/queries/organizations/use-update-organization-sso-availability';
+export * from './lib/queries/organizations/use-get-organization-terms';
+export * from './lib/queries/organizations/use-accept-organization-terms';
+export * from './lib/queries/organizations/use-update-organization-terms-exemption';
 
 export * from './lib/queries/organization-members/use-get-organization-members';
 
@@ -71,6 +74,7 @@ export * from './lib/queries/users/use-activate-mfa';
 export * from './lib/queries/users/use-disable-mfa';
 export * from './lib/queries/users/use-regenerate-mfa-recovery-codes';
 export * from './lib/queries/users/use-reset-user-mfa';
+export * from './lib/queries/users/use-acknowledge-deletion-cancellation';
 export * from './lib/queries/users/use-end-all-sessions';
 
 export * from './lib/queries/subscriptions/use-get-subscriptions';
@@ -107,3 +111,9 @@ export * from './lib/queries/ai-conversations/use-create-ai-conversation';
 export * from './lib/queries/ai-conversations/use-update-ai-conversation';
 export * from './lib/queries/ai-conversations/use-delete-ai-conversation';
 export * from './lib/queries/ai-conversations/use-get-ai-conversation-messages';
+export * from './lib/queries/workspace-archives/workspace-archives-query-key';
+export * from './lib/queries/workspace-archives/use-get-workspace-archives';
+export * from './lib/queries/workspace-archives/use-request-workspace-archive';
+export * from './lib/queries/workspace-archives/use-download-workspace-archive';
+export * from './lib/queries/workspace-archives/use-get-workspace-deletion-process';
+export { WORKSPACE_ARCHIVE_FIELDS } from './lib/endpoints/workspace-archives';

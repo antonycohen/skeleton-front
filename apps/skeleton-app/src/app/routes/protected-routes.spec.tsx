@@ -24,6 +24,10 @@ vi.mock('@skeleton/web-layout', () => ({
   JobAlertProvider: ({children}: PropsWithChildren) => <>{children}</>,
 }));
 
+vi.mock('@skeleton/web-feature-users', () => ({
+  DeletionCancelledNotice: () => null,
+}));
+
 vi.mock('./workspace-routes', () => ({
   WorkspaceRoutes: () => <p>workspace pages</p>,
 }));

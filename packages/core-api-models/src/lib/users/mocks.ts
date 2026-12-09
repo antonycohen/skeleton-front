@@ -11,6 +11,7 @@ export const mockUser: User = {
   socialIdentifiers: null,
   mfaEnabled: false,
   mfaEnabledAt: null,
+  deletionCancelledAt: null,
   createdAt: '2023-01-01T00:00:00Z',
   updatedAt: '2023-01-01T00:00:00Z',
   localizationPreferences: null,

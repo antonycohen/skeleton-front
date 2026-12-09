@@ -1,4 +1,4 @@
-import {User} from '@skeleton/core-api-models';
+import {User, userDisplayName} from '@skeleton/core-api-models';
 import {
   Avatar,
   AvatarFallback,
@@ -39,7 +39,7 @@ export function useUsersListColumns(): CollectionColumnDef<User>[] {
             {url && (
               <AvatarImage
                 src={url}
-                alt={`${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()}
+                alt={userDisplayName(user, t('common.deletedUser'))}
               />
             )}
             <AvatarFallback className="body-sm">
@@ -58,8 +58,8 @@ export function useUsersListColumns(): CollectionColumnDef<User>[] {
         <CollectionColumnHeader column={column} title={t('adminUsers.columns.name')} />
       ),
       cell: ({ row }) => {
-        const { firstName, lastName } = row.original;
-        const fullName = `${firstName} ${lastName}`;
+        // An erased account (deleted) has no name nor address left: "Deleted user"
+        const fullName = userDisplayName(row.original, t('common.deletedUser'));
         return (
           <Button variant="link" className="underline" asChild>
             <Link to={`/users/${row.original.id}`}>

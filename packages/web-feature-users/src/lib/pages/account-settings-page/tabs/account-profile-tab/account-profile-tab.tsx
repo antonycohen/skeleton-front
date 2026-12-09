@@ -16,13 +16,14 @@ import { UpdateUserInfo } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
 import { useAccountProfileForm } from './hooks/use-account-profile-form';
 import { DeleteAccountConfirmationAlertDialog } from './modals/delete-account-confirmation-alert-dialog';
+import { ACCOUNT_DELETION_DELAY_DAYS } from '../../../shared/account-deletion-copy';
 
 export const AccountProfileTab = () => {
   const { user, isLoading } = useOutletContext<EditUserOutletContext>();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { t } = useTranslation();
 
-  const { form, handleSubmit, handleDeleteAccount, isDeleting, isUpdating } =
+  const { form, handleSubmit, handleDeleteAccount, signOutAfterDeletion, scheduledDeleteAt, isDeleting, isUpdating } =
     useAccountProfileForm(user);
 
   const { ControlledTextInput, ControlledImageInput } =
@@ -77,12 +78,12 @@ export const AccountProfileTab = () => {
           <CardHeader>
             <CardTitle size="lg">{t('account.deleteAccount.title')}</CardTitle>
             <CardDescription>
-              {t('account.deleteAccount.description')}
+              {t('account.deleteAccount.description', { days: ACCOUNT_DELETION_DELAY_DAYS })}
             </CardDescription>
           </CardHeader>
           <CardFooter className="border-t justify-between">
             <p className="body text-destructive">
-              {t('account.deleteAccount.warning')}
+              {t('account.deleteAccount.warning', { days: ACCOUNT_DELETION_DELAY_DAYS })}
             </p>
             <Button
               variant="destructive"
@@ -99,6 +100,8 @@ export const AccountProfileTab = () => {
         onOpenChange={setIsDeleteDialogOpen}
         onConfirm={handleDeleteAccount}
         isLoading={isDeleting}
+        scheduledDeleteAt={scheduledDeleteAt}
+        onSignOut={signOutAfterDeletion}
       />
     </FormProvider>
   );

@@ -201,6 +201,12 @@ Only skeleton-app sends to PostHog (the back office does not), and only with `VI
 - `skeletonApi.aiConversations` → `/api/v1/organizations/{orgId}/ai-conversations` (CRUD) and `/{id}/messages` (GET lists messages newest-first; POST streams Anthropic-format SSE events).
 - `web-ai` renders the stream; `web-feature-ai` provides the Assistant pages mounted at `/w/:organizationId/assistant`. The `aiAssistant` feature flag is declared for gating it.
 
+#### GDPR: account deletion, terms, workspace deletion and archive
+
+- **Account deletion** (`web-feature-users`): `DELETE /api/v1/users/{id}` schedules it and answers `{ deleteAt }` (14 days later, `ACCOUNT_DELETION_DELAY_DAYS`); the API signs the account out everywhere (this token included) and e-mails the date, the dialog then says the date and its Continue goes to `/logout` with `{ sessionEnded: true }` (`LogoutNavigationState`: no sign-in left to end on the API). Signing in again before the date cancels it: the API stamps `deletion_cancelled_at`, `DeletionCancelledNotice` (mounted once in `protected-routes.tsx`) reads it in a query of its own, says it once and clears it (`DELETE /api/v1/users/{id}/deletion-cancellation`). An erased account has no name nor e-mail left (`email` is nullable on user refs): name users with `userDisplayName(user, t('common.deletedUser'))` (`core-api-models`), never `firstName + lastName`.
+- **Terms acceptance** (`web-feature-organizations`, `components/terms`): `terms` is a non-default organization field, read with `useGetOrganizationTerms` (`fields=id,terms`, one cache entry per workspace). The documents, their versions and their URLs come from the API (`terms.documents`): the app types no version and no legal text. `WorkspaceTermsGate` (after the workspace routes) shows the blocking `TermsAcceptanceModal` to any member (`canAccept`) while `!accepted && !promptHidden`; `POST /organizations/{id}/terms-acceptance` sends the versions shown (409 when they changed meanwhile). `WorkspaceTermsNotice` (the workspace banner) tells a non-member (back-office staff) a member must, dismissable per user, workspace and versions. Back office: `OrganizationTermsCard` (history, `PUT /organizations/{id}/terms-exemption` with an optional reason).
+- **Workspace deletion**: `DeleteOrganizationModal` says the delay (`WORKSPACE_DELETION_DELAY_DAYS`), what is deleted and kept; the dashboard alert shows `deleteAt` and cancels. Back office: `OrganizationDeletionCard` (the date, cancel, and the read-only process from `GET /admin/organizations/{id}/deletion-process`) and `WorkspaceArchiveCard` (`POST`/`GET /organizations/{id}/archives`, polled while one is prepared, `GET …/archives/{archiveId}/_download` as a Blob). `ApiError` reads a JSON error out of a Blob answer, so a refused download still carries its error code.
+
 ### Internationalization
 
 All user-visible text goes through `@skeleton/core-translations` (react-intl):
@@ -211,6 +217,8 @@ All user-visible text goes through `@skeleton/core-translations` (react-intl):
 - Zod validation messages are `validation.*` keys; `FieldError` translates them via `tIfKey`.
 - Locale resolution: stored choice (`localStorage` `skeleton-locale`) → browser language → `en`. Apps call `useSyncLanguage(connectedUser.localizationPreferences.language)` so the UI follows the user's saved preference.
 - Without a provider (unit tests rendering a component alone) `useTranslation` falls back to English.
+- Dates, lists and numbers follow the active locale: `intl.formatDate` / `intl.formatList` / `intl.formatNumber` from `useTranslation()`, never `toLocaleDateString('en-US')` or a date-fns English pattern in user-visible text.
+- A new namespace file is picked up by `import.meta.glob`, but vitest's module cache (`node_modules/.vitest-cache`) keeps the old glob result of the catalogs' `index.ts` until that file changes: clear the cache locally after adding one, or prefer an existing namespace.
 - Run `node scripts/check-translations.mjs` to validate that every used key exists and that locales have the same keys.
 
 See the `translations` rule (`.claude/rules/translations.md`).

@@ -31,7 +31,8 @@ export const useRemoveOrganization = (
       queryClient.invalidateQueries({
         queryKey: ['organizations'],
       });
-      queryClient.removeQueries({
+      // Read again, not dropped: the workspace stays usable until its date, and its deleteAt must show
+      queryClient.invalidateQueries({
         queryKey: ['organization', args[1].organizationId],
       });
       onSuccess?.(...args);
