@@ -70,6 +70,7 @@ Self-contained feature modules with routes, pages, and components:
 | `web-feature-users` | Account settings and back-office user administration |
 | `web-feature-organizations` | Workspaces, teams, security (SSO/MFA), service accounts, back-office organizations |
 | `web-feature-payment` | Billing, paywall, plans, back-office product groups |
+| `web-feature-emails` | Back-office transactional e-mail templates: the list by category and a template's preview (`AdminEmailsRoutes`) |
 
 Each feature package exports a `*Routes` component (e.g., `LoginRoutes`, `AccountRoutes`, `AdminUsersRoutes`) that defines its routing structure.
 
@@ -94,7 +95,7 @@ Require authentication:
 - `workspace-routes.tsx` mounts `dashboard/*`, `assistant/*`, `account/*`, `workspaces/*` inside the `UserLayout` shell
 - `workspace-settings-routes.tsx` mounts `settings/teams`, `settings/security`, `settings/service-accounts`, `settings/billing/*`, `settings/account/*`
 
-The back office (`apps/skeleton-bo-app`) has no workspace prefix: it mounts `Admin*Routes` at `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`, `llm/*` (LLM configuration, intent versions, LLM runs, agent runs).
+The back office (`apps/skeleton-bo-app`) has no workspace prefix: it mounts `Admin*Routes` at `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`, `llm/*` (LLM configuration, intent versions, LLM runs, agent runs), `emails/*` (e-mail templates and their previews).
 
 ### 3. Feature Routes
 
