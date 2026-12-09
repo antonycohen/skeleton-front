@@ -55,4 +55,3 @@ describe('Markdown', () => {
     expect(container.textContent).toContain('hi');
   });
 });
-
