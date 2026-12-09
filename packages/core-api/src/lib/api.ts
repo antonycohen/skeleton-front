@@ -4,6 +4,7 @@ import {AppConfigurationEndpoint} from './endpoints/app-configuration';
 import {CustomerPortalEndpoint} from './endpoints/customer-portal';
 import {CustomersEndpoint} from './endpoints/customers';
 import {JobsEndpoint} from './endpoints/jobs';
+import {LlmObservabilityEndpoint} from './endpoints/llm-observability';
 import {OrganizationsEndpoint} from './endpoints/organizations';
 import {OrganizationMembersEndpoint} from './endpoints/organization-members';
 import {PricesEndpoint} from './endpoints/prices';
@@ -27,6 +28,7 @@ class SkeletonApi {
   public readonly customerPortal: CustomerPortalEndpoint;
   public readonly customers: CustomersEndpoint;
   public readonly jobs: JobsEndpoint;
+  public readonly llmObservability: LlmObservabilityEndpoint;
   public readonly organizations: OrganizationsEndpoint;
   public readonly organizationMembers: OrganizationMembersEndpoint;
   public readonly prices: PricesEndpoint;
@@ -50,6 +52,7 @@ class SkeletonApi {
     this.customerPortal = new CustomerPortalEndpoint(this.client);
     this.customers = new CustomersEndpoint(this.client);
     this.jobs = new JobsEndpoint(this.client);
+    this.llmObservability = new LlmObservabilityEndpoint(this.client);
     this.organizations = new OrganizationsEndpoint(this.client);
     this.organizationMembers = new OrganizationMembersEndpoint(this.client);
     this.prices = new PricesEndpoint(this.client);

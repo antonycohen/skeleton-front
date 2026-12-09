@@ -50,7 +50,7 @@ already open. Only open a new page if none matches.
 - Customer app routes are workspace-scoped: `/w/<organizationId>/dashboard`,
   `/assistant`, `/account/*`, `/settings/{teams,security,service-accounts,billing}`.
   Back-office routes are top-level: `/dashboard`, `/workspaces`, `/users`,
-  `/payment/product-groups`.
+  `/payment/product-groups`, `/llm/{config,intents,runs,agent-runs}`.
 - API calls carry the `X-Skeleton-OrganizationId` header; collection
   responses expose `X-Total-Count` / `X-Limit` / `X-Offset`. Filter network
   requests on `/api/v1/` to keep output small.

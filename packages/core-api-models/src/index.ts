@@ -9,6 +9,7 @@ export * from './lib/customers';
 export * from './lib/features';
 export * from './lib/images';
 export * from './lib/jobs';
+export * from './lib/llm-observability';
 export * from './lib/meters';
 export * from './lib/organizations';
 export * from './lib/organization-members';

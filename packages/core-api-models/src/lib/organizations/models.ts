@@ -118,6 +118,10 @@ export const readOrganizationSchema = z.object({
   // The workspace may configure enterprise single sign-on. Read-only like `mfaRequired`: it is
   // switched from the back office through `/organizations/{id}/sso-availability`.
   ssoAvailable: z.boolean().nullable(),
+  // The workspace refused that its LLM runs be used to learn (prompt improvement). Read-only like
+  // `ssoAvailable`: switched from the back office through `/organizations/{id}/llm-learning-opt-out`.
+  // The runs are still recorded.
+  llmLearningOptOut: z.boolean().nullable(),
   // Where the workspace stands with single sign-on, for every member to see: `none` without a
   // connection, else the connection's lifecycle. The connection itself is admin-only.
   ssoStatus: ssoWorkspaceStatusEnum.nullable(),

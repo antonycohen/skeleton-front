@@ -10,6 +10,8 @@ import {useUserNavigation} from "../hooks/use-user-navigation";
 import {AdminProductGroupsRoutes} from "@skeleton/web-feature-payment";
 import {usePaymentNavigation} from "../hooks/use-payment-navigation";
 import {useSyncLanguage, useTranslation} from "@skeleton/core-translations";
+import {useAiNavigation} from "../hooks/use-ai-navigation";
+import {AdminLlmRoutes} from "@skeleton/web-feature-ai";
 
 export const ProtectedRoutes = () => {
   const connectedUser = useConnectedUser();
@@ -17,6 +19,7 @@ export const ProtectedRoutes = () => {
   const userNavigation = useUserNavigation();
   const clientBillingNavigation = useClientBillingNavigation();
   const paymentNavigation = usePaymentNavigation();
+  const aiNavigation = useAiNavigation();
   // The UI follows the language saved in the user's preferences.
   useSyncLanguage(connectedUser?.localizationPreferences?.language);
 
@@ -55,6 +58,10 @@ export const ProtectedRoutes = () => {
                 sectionName: t('navigation.admin.payment'),
                 items: paymentNavigation
               },
+              {
+                sectionName: t('navigation.admin.ai'),
+                items: aiNavigation
+              },
             ]}
           />
         }
@@ -63,6 +70,7 @@ export const ProtectedRoutes = () => {
         <Route path="workspaces/*" element={<AdminOrganizationsRoutes />} />
         <Route path="users/*" element={<AdminUsersRoutes />} />
         <Route path="payment/product-groups/*" element={<AdminProductGroupsRoutes />} />
+        <Route path="llm/*" element={<AdminLlmRoutes />} />
         <Route path="*" element={<Navigate to={'/dashboard'} />} />
       </Route>
     </Routes>

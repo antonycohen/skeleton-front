@@ -10,6 +10,7 @@ export { workspaceArchivesHandler, workspaceDeletionProcessHandler } from './msw
 export * from './fixtures/payment';
 export * from './fixtures/ai';
 export * from './fixtures/jobs';
+export * from './fixtures/llm';
 export type { ScreenParameters, RouterParameters } from './providers';
 export type { ScenarioParameters } from './scenario';
 export * from './with-form';

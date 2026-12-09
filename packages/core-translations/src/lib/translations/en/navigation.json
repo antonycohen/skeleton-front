@@ -20,5 +20,10 @@
   "navigation.admin.workspaces": "Workspaces",
   "navigation.admin.users": "Users",
   "navigation.admin.payment": "Payment",
-  "navigation.admin.productGroups": "Product Groups"
+  "navigation.admin.productGroups": "Product Groups",
+  "navigation.admin.ai": "AI",
+  "navigation.admin.llmRuns": "LLM runs",
+  "navigation.admin.agentRuns": "Agent runs",
+  "navigation.admin.llmConfiguration": "LLM configuration",
+  "navigation.admin.intentVersions": "Intent versions"
 }

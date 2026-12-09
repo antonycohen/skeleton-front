@@ -373,6 +373,7 @@ export const backOfficeOrganization = organization(21, {
   mfaRequired: true,
   ssoAvailable: true,
   ssoStatus: 'enforced',
+  llmLearningOptOut: false,
   statistics: stats(14),
   activeQuotas: workspace.activeQuotas,
   terms: organizationTerms.acceptedWithHistory,

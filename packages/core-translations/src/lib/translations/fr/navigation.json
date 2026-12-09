@@ -20,5 +20,10 @@
   "navigation.admin.workspaces": "Espaces de travail",
   "navigation.admin.users": "Utilisateurs",
   "navigation.admin.payment": "Paiement",
-  "navigation.admin.productGroups": "Groupes de produits"
+  "navigation.admin.productGroups": "Groupes de produits",
+  "navigation.admin.ai": "IA",
+  "navigation.admin.llmRuns": "Exécutions LLM",
+  "navigation.admin.agentRuns": "Exécutions d'agents",
+  "navigation.admin.llmConfiguration": "Configuration LLM",
+  "navigation.admin.intentVersions": "Versions d'intents"
 }

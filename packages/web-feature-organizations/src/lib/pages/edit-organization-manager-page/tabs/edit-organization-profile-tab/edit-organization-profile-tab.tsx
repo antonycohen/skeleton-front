@@ -17,6 +17,7 @@ import { useTranslation } from '@skeleton/core-translations';
 import { useEditOrganizationProfileForm } from './hooks/use-edit-organization-profile-form';
 import { OrganizationMfaRequirementCard } from './components/organization-mfa-requirement-card';
 import { OrganizationSsoCard } from './components/organization-sso-card';
+import { OrganizationLlmLearningCard } from './components/organization-llm-learning-card';
 import { OrganizationTermsCard } from './components/organization-terms-card';
 import { OrganizationDeletionCard } from './components/organization-deletion-card';
 import { WorkspaceArchiveCard } from './components/workspace-archive/workspace-archive-card';
@@ -42,6 +43,13 @@ export const EditOrganizationProfileTab = () => {
       deleteAt: null,
     },
   });
+  // Read in a query of its own: the opt-out belongs to the LLM observability module, and an API
+  // without it refuses the field (400), which must not take the rest of the profile down with it.
+  const { data: llmLearning, isError: llmLearningUnavailable } =
+    useGetOrganizationById({
+      id: organizationId,
+      fields: { id: null, llmLearningOptOut: null },
+    });
 
   const { form, handleSubmit, isUpdating } =
     useEditOrganizationProfileForm(organization);
@@ -111,6 +119,12 @@ export const EditOrganizationProfileTab = () => {
         className="mt-8 max-w-4xl"
         organizationId={organizationId}
         ssoAvailable={organization?.ssoAvailable}
+      />
+      <OrganizationLlmLearningCard
+        className="mt-8 max-w-4xl"
+        organizationId={organizationId}
+        llmLearningOptOut={llmLearning?.llmLearningOptOut}
+        unavailable={llmLearningUnavailable}
       />
       <OrganizationTermsCard className="mt-8 max-w-4xl" organizationId={organizationId} />
       {/* Staff produce the archive a customer asks support for: the app has no screen for it */}

@@ -126,6 +126,33 @@ export class OrganizationsEndpoint {
   }
 
   /**
+   * Opts the workspace out of LLM learning: its LLM runs are still recorded, but no longer
+   * used to improve prompts — retroactively. Back office only (super-admin alias). Answers the
+   * organization with the given `fields`.
+   */
+  async optOutOfLlmLearning(
+    organizationId: string,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.post<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/llm-learning-opt-out`,
+      undefined,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
+    );
+  }
+
+  /** Opts it back in, retroactively too: its past runs may be used to learn again. */
+  async optBackIntoLlmLearning(
+    organizationId: string,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.delete<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/llm-learning-opt-out`,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
+    );
+  }
+
+  /**
    * Accepts, for the workspace, the versions of the terms the member was shown (`terms.documents`).
    * Accepted members only (403 otherwise, back-office staff included); 409 when the versions are no
    * longer the current ones. Answers the organization with the given `fields`.

@@ -315,5 +315,21 @@
   "adminOrganizations.scim.tokenLastUsed": "dernière utilisation {when}",
   "adminOrganizations.scim.tokenLastUsedFrom": "dernière utilisation {when} depuis {ip}",
   "adminOrganizations.scim.tokenNeverUsed": "jamais utilisé",
-  "adminOrganizations.scim.tokenUnused": "inutilisé depuis 90 jours"
+  "adminOrganizations.scim.tokenUnused": "inutilisé depuis 90 jours",
+  "adminOrganizations.llmLearning.title": "Apprentissage LLM",
+  "adminOrganizations.llmLearning.description": "Chaque exécution LLM est enregistrée. Sauf si l'espace de travail s'y oppose, ses exécutions peuvent servir à améliorer nos prompts.",
+  "adminOrganizations.llmLearning.label": "Exclu de l'apprentissage LLM",
+  "adminOrganizations.llmLearning.hintUnknown": "S'applique aussi aux exécutions déjà enregistrées, dans les deux sens.",
+  "adminOrganizations.llmLearning.loadError": "L'exclusion n'a pas pu être chargée.",
+  "adminOrganizations.llmLearning.hintOptedOut": "Exclu : ses exécutions, passées et futures, sont tenues à l'écart de l'apprentissage.",
+  "adminOrganizations.llmLearning.hintOptedIn": "Inclus : ses exécutions peuvent servir à l'apprentissage. Le changement s'applique aussi aux exécutions passées.",
+  "adminOrganizations.llmLearning.optedOutToast": "Cet espace de travail est exclu de l'apprentissage LLM",
+  "adminOrganizations.llmLearning.optedInToast": "Cet espace de travail est de nouveau inclus dans l'apprentissage LLM",
+  "adminOrganizations.llmLearning.saveError": "La modification n'a pas pu être enregistrée.",
+  "adminOrganizations.llmLearning.optOutTitle": "Exclure de l'apprentissage LLM ?",
+  "adminOrganizations.llmLearning.optInTitle": "Réinclure dans l'apprentissage LLM ?",
+  "adminOrganizations.llmLearning.optOutDescription": "Les exécutions LLM de l'espace de travail sont toujours enregistrées, mais aucune ne sert plus à améliorer les prompts. Cela s'applique rétroactivement, aux exécutions déjà enregistrées comme aux suivantes.",
+  "adminOrganizations.llmLearning.optInDescription": "Les exécutions LLM de l'espace de travail peuvent de nouveau servir à améliorer les prompts. Cela s'applique aussi rétroactivement : les exécutions enregistrées pendant l'exclusion redeviennent utilisables.",
+  "adminOrganizations.llmLearning.optOut": "Exclure",
+  "adminOrganizations.llmLearning.optIn": "Réinclure"
 }

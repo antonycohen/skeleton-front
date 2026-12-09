@@ -5,6 +5,7 @@ import { paymentHandlers } from './payment';
 import { aiHandlers } from './ai';
 import { jobsHandlers } from './jobs';
 import { archivesHandlers } from './archives';
+import { llmHandlers } from './llm';
 import { fallbackHandlers } from './fallback';
 
 /**
@@ -19,6 +20,7 @@ export const defaultHandlers = [
   ...aiHandlers,
   ...jobsHandlers,
   ...archivesHandlers,
+  ...llmHandlers,
   ...organizationsHandlers,
   ...fallbackHandlers,
 ];

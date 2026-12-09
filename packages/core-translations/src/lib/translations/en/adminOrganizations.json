@@ -315,5 +315,21 @@
   "adminOrganizations.scim.tokenLastUsed": "last used {when}",
   "adminOrganizations.scim.tokenLastUsedFrom": "last used {when} from {ip}",
   "adminOrganizations.scim.tokenNeverUsed": "never used",
-  "adminOrganizations.scim.tokenUnused": "unused for 90 days"
+  "adminOrganizations.scim.tokenUnused": "unused for 90 days",
+  "adminOrganizations.llmLearning.title": "LLM learning",
+  "adminOrganizations.llmLearning.description": "Every LLM run is recorded. Unless the workspace opts out, its runs may be used to improve our prompts.",
+  "adminOrganizations.llmLearning.label": "Opted out of LLM learning",
+  "adminOrganizations.llmLearning.hintUnknown": "Applies to the runs already recorded too, both ways.",
+  "adminOrganizations.llmLearning.loadError": "The opt-out could not be loaded.",
+  "adminOrganizations.llmLearning.hintOptedOut": "Opted out: its runs, past and future, are kept out of learning.",
+  "adminOrganizations.llmLearning.hintOptedIn": "Opted in: its runs may be used for learning. Switching applies to past runs too.",
+  "adminOrganizations.llmLearning.optedOutToast": "This workspace is opted out of LLM learning",
+  "adminOrganizations.llmLearning.optedInToast": "This workspace is opted back into LLM learning",
+  "adminOrganizations.llmLearning.saveError": "The change could not be saved.",
+  "adminOrganizations.llmLearning.optOutTitle": "Opt out of LLM learning?",
+  "adminOrganizations.llmLearning.optInTitle": "Opt back into LLM learning?",
+  "adminOrganizations.llmLearning.optOutDescription": "The workspace's LLM runs are still recorded, but none of them is used to improve prompts any more. This applies retroactively, to the runs already recorded as well as to the next ones.",
+  "adminOrganizations.llmLearning.optInDescription": "The workspace's LLM runs may be used to improve prompts again. This applies retroactively too: the runs recorded while it was opted out become usable as well.",
+  "adminOrganizations.llmLearning.optOut": "Opt out",
+  "adminOrganizations.llmLearning.optIn": "Opt back in"
 }

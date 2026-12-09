@@ -113,7 +113,7 @@ Self-contained feature modules with routes, pages, and components:
 
 - `web-feature-login` - Authentication flows (login, OAuth callback, signup, logout, access denied)
 - `web-feature-dashboard` - Workspace dashboard (`DashboardRoutes`) and back-office dashboard (`AdminDashboardRoutes`)
-- `web-feature-ai` - AI assistant pages (`AiRoutes`: conversation list + conversation detail), built on `web-ai`
+- `web-feature-ai` - AI assistant pages (`AiRoutes`: conversation list + conversation detail), built on `web-ai`; back-office LLM observability (`AdminLlmRoutes`: configuration, intent versions, LLM runs, agent runs)
 - `web-feature-users` - Account settings (`AccountRoutes`) and back-office user administration (`AdminUsersRoutes`)
 - `web-feature-organizations` - Workspaces, teams, security (SSO/MFA/SCIM), service accounts, and back-office organization administration
 - `web-feature-payment` - Billing, paywall, plans, and back-office product groups
@@ -140,7 +140,7 @@ The app uses a hierarchical routing system:
    - `UserLayout` - Provides navigation shell with sidebar and header
    - Feature routes mounted in `workspace-routes.tsx` (`dashboard/*`, `assistant/*`, `account/*`, `workspaces/*`) and `workspace-settings-routes.tsx` (`settings/teams`, `settings/security`, `settings/service-accounts`, `settings/billing/*`, `settings/account/*`)
 
-3. **Back office** (`apps/skeleton-bo-app/src/app/routes/protected-routes.tsx`) mounts `Admin*Routes` at fixed paths: `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`.
+3. **Back office** (`apps/skeleton-bo-app/src/app/routes/protected-routes.tsx`) mounts `Admin*Routes` at fixed paths: `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`, `llm/*`. Its sidebar groups come from the `use-*-navigation` hooks in `apps/skeleton-bo-app/src/app/hooks/`.
 
 4. **Feature Routes** - Each `web-feature-*` package exports a `*Routes` component containing its internal routing using React Router's nested `<Routes>` and `<Route>` components.
 
@@ -200,6 +200,13 @@ Only skeleton-app sends to PostHog (the back office does not), and only with `VI
 
 - `skeletonApi.aiConversations` → `/api/v1/organizations/{orgId}/ai-conversations` (CRUD) and `/{id}/messages` (GET lists messages newest-first; POST streams Anthropic-format SSE events).
 - `web-ai` renders the stream; `web-feature-ai` provides the Assistant pages mounted at `/w/:organizationId/assistant`. The `aiAssistant` feature flag is declared for gating it.
+
+#### LLM observability (back office)
+
+- `AdminLlmRoutes` (`web-feature-ai`, mounted at `/llm/*`, sidebar group *AI* from `use-ai-navigation`): `config` (profiles, image profiles when the API sends them, intents with their chain and prompts, JSON export), `intents` and `intents/:id` (stored intent versions, each diffed against the previous one: prompts line by line, the rest of the definition value by value), `runs` and `runs/:id` (every recorded LLM call, one row per attempt, filtered from the address bar; totals of the filter; JSONL export; payload, attempts, operator rating), `agent-runs` and `agent-runs/:id` (steps, LLM runs per step, timeline with keyboard selection, step input download).
+- `skeletonApi.llmObservability` → `/api/v1/admin/llm/{config,intents,runs,agent-runs}` (super admin). Its reads skip the client's camel-casing and go through `camelizeKeysExcept(body, LLM_OPAQUE_KEYS)` (`core-api`, `key-case.ts`): payloads, schemas, prompts keyed by id, agent states and intent definitions keep the keys the backend stored. Downloads (`_export`, payload, files, step input) come back as Blobs.
+- Formatting goes through `useLlmFormat()` (`web-feature-ai`, `pages/shared/llm`): dates, durations, USD costs, token counts and sizes in the reader's locale, status labels, profile labels. The pure helpers (`agent-run-timeline.ts`, `intent-version-diff.ts`, `llm-settings.ts`) take their formatter or labeller as a parameter and default to English, so their specs stay locale-free. Strings live in the `adminLlm` namespace.
+- A workspace's **LLM learning opt-out**: `OrganizationLlmLearningCard` on the back-office profile tab (`POST`/`DELETE /api/v1/organizations/{id}/llm-learning-opt-out`, confirmed in a dialog; it applies to the runs already recorded too, so the hook also invalidates the LLM runs). `organization.llmLearningOptOut` carries the state; the profile tab reads it in a query of its own, because an API without the field answers 400 and that must not take the rest of the tab down.
 
 #### GDPR: account deletion, terms, workspace deletion and archive
 
