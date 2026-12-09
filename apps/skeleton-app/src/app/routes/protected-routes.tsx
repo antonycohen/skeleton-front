@@ -2,8 +2,9 @@ import {Navigate, Route, Routes, useLocation, useParams} from 'react-router-dom'
 import {useConnectedUser} from '@skeleton/core-store-session';
 import {WorkspaceRoutes} from './workspace-routes';
 import {Fragment} from 'react';
+import {ConfigProvider} from "@skeleton/core-config";
 import {WorkspaceProvider} from "@skeleton/core-workspace";
-import {useGetUserOrganizations} from "@skeleton/core-api";
+import {useGetAppConfiguration, useGetUserOrganizations} from "@skeleton/core-api";
 import {User} from "@skeleton/core-api-models";
 import {JobAlertProvider} from "@skeleton/web-layout";
 import {NoWorkspacePage} from './no-workspace-page';
@@ -29,6 +30,9 @@ const WorkspaceRoutesWrapper = () => {
     offset: 0,
     limit: 100,
   });
+
+  // Asked along with the workspace rather than after it: the ConfigProvider below waits for this answer
+  useGetAppConfiguration({ workspaceId: organizationId ?? null }, { enabled: organizationId !== undefined });
 
   if (!results) {
     return null;
@@ -57,7 +61,9 @@ const WorkspaceRoutesWrapper = () => {
           : <NoWorkspacePage />
       }
     >
-      <WorkspaceRoutes />
+      <ConfigProvider workspaceId={organizationId}>
+        <WorkspaceRoutes />
+      </ConfigProvider>
     </WorkspaceProvider>
   );
 };

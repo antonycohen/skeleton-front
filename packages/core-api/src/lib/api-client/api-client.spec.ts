@@ -10,8 +10,10 @@ vi.mock('../oauth-client/oauth-client', async (importOriginal) => ({
   getNewToken: (...args: unknown[]) => getNewToken(...args),
 }));
 
+const openWorkspace = vi.hoisted(() => ({ workspaceId: null as string | null }));
+
 vi.mock('@skeleton/core-store-workspace', () => ({
-  useWorkspaceStore: { getState: () => ({ workspaceId: null }) },
+  useWorkspaceStore: { getState: () => openWorkspace },
 }));
 
 const { ApiClient } = await import('./api-client');
@@ -99,6 +101,73 @@ describe('ApiClient on a 401', () => {
     expect(calls).toHaveLength(1);
     expect(getNewToken).toHaveBeenCalledTimes(1);
     expect(useOAuthStore.getState().accessToken).toBeNull();
+  });
+});
+
+// An answer kept under a workspace (a query key) must be that workspace's, whatever is open by the time
+// the request leaves: it waits for its token first.
+describe('ApiClient and the workspace of a request', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    openWorkspace.workspaceId = 'open';
+    useOAuthStore.getState().setAuth({
+      accessToken: 'unexpired',
+      refreshToken: 'refresh-1',
+      accessTokenExpirationDate: IN_ONE_HOUR(),
+    });
+  });
+
+  afterEach(() => {
+    openWorkspace.workspaceId = null;
+  });
+
+  it('is the open one by default', async () => {
+    const client = new ApiClient({ baseUrl: 'http://api.test' });
+    const calls = stubTransport(client, [200]);
+
+    await client.request('/news');
+
+    expect(calls[0].headers['X-Skeleton-OrganizationId']).toBe('open');
+  });
+
+  it('is the one the request names, even when another opens while its token is renewed', async () => {
+    useOAuthStore.getState().setAuth({
+      accessToken: 'expired',
+      refreshToken: 'refresh-1',
+      accessTokenExpirationDate: Date.now() - 1000,
+    });
+    getNewToken.mockImplementation(async () => {
+      openWorkspace.workspaceId = 'opened-meanwhile';
+      return { accessToken: 'renewed', refreshToken: 'refresh-2', expiresAt: IN_ONE_HOUR() };
+    });
+    const client = new ApiClient({ baseUrl: 'http://api.test' });
+    const calls = stubTransport(client, [200]);
+
+    await client.getById('/app-configuration', undefined, { workspaceId: 'asked' });
+
+    expect(openWorkspace.workspaceId).toBe('opened-meanwhile');
+    expect(calls[0].headers['X-Skeleton-OrganizationId']).toBe('asked');
+  });
+
+  it('is none when the request names none', async () => {
+    const client = new ApiClient({ baseUrl: 'http://api.test' });
+    const calls = stubTransport(client, [200]);
+
+    await client.getById('/app-configuration', undefined, { workspaceId: null });
+
+    expect(calls[0].headers['X-Skeleton-OrganizationId']).toBeUndefined();
+  });
+
+  it.each([['asked', 'asked'], [null, undefined]])('stays the same on the retry after a 401 (%s)', async (workspaceId, header) => {
+    getNewToken.mockResolvedValue({ accessToken: 'renewed', refreshToken: 'refresh-2', expiresAt: IN_ONE_HOUR() });
+    const client = new ApiClient({ baseUrl: 'http://api.test' });
+    const calls = stubTransport(client, [401, 200]);
+
+    await client.getById('/app-configuration', undefined, { workspaceId });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1].headers['X-Skeleton-OrganizationId']).toBe(header);
   });
 });
 

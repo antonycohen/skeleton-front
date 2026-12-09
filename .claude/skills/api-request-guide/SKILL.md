@@ -134,6 +134,10 @@ The `ApiClient` provides these HTTP methods:
 Key behaviors:
 - Request/response bodies are **automatically snake_case/camelCase converted**
 - Auth token is injected via interceptor, with automatic 401 refresh
+- The open workspace goes in the `X-Skeleton-OrganizationId` header; `request` and `getById` take an
+  `ApiRequestConfig` whose `workspaceId` pins the request to a workspace (`null`: none) whatever is open
+  when it leaves. Use it when the answer is kept under that workspace in the query key (see
+  `useGetAppConfiguration`)
 - Errors are wrapped in `ApiError`
 
 ### Sub-Resource Endpoints

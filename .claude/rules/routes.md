@@ -11,7 +11,7 @@ How routing is structured across the two apps and inside feature packages. Refer
 
 ## The two apps
 
-- **`skeleton-app`** — the customer app. Everything authenticated lives **under a workspace prefix** `/w/:organizationId`. `ProtectedRoutes` matches `w/:organizationId?/*`, wraps the tree in `<WorkspaceProvider selectedWorkspaceId={organizationId}>`, and renders `WorkspaceRoutes`. Inside, build links with `useCurrentWorkspaceUrlPrefix()` (returns `/w/<id>`) — **never hardcode `/w/...`**.
+- **`skeleton-app`** — the customer app. Everything authenticated lives **under a workspace prefix** `/w/:organizationId`. `ProtectedRoutes` matches `w/:organizationId?/*`, wraps the tree in `<WorkspaceProvider selectedWorkspaceId={organizationId}>`, and renders `WorkspaceRoutes` inside a `<ConfigProvider workspaceId={organizationId}>` that waits for the workspace's feature flags (a route guarded by `useConfig().isFeatureEnabled` never redirects on a default value; do not add a second workspace-scoped `ConfigProvider`). Inside, build links with `useCurrentWorkspaceUrlPrefix()` (returns `/w/<id>`) — **never hardcode `/w/...`**.
 - **`skeleton-bo-app`** — the back-office/admin app. Routes are mounted at **fixed top-level paths** (`/dashboard`, `/workspaces`, `/users`, `/payment/product-groups`); there is no workspace prefix. Links are absolute from root (`/`).
 
 ## Feature route component (the `*Routes` export)

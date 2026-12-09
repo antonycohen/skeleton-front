@@ -1,5 +1,6 @@
 import {Navigate, Route, Routes} from 'react-router-dom';
 import {useConnectedUser} from '@skeleton/core-store-session';
+import {ConfigProvider} from '@skeleton/core-config';
 import {JobAlertProvider, UserLayout} from '@skeleton/web-layout';
 import {AdminDashboardRoutes} from '@skeleton/web-feature-dashboard';
 import {AdminUsersRoutes} from '@skeleton/web-feature-users';
@@ -24,7 +25,12 @@ export const ProtectedRoutes = () => {
   }
   // JobAlertProvider wraps every route: a page can hand a background job to
   // the floating widget and navigate away.
+  // ConfigProvider loads the feature flags for any screen that reads them (useConfig): without it
+  // every flag reads as off. They are the connected admin's flags, as the backend
+  // evaluates them for this user outside any workspace; mounted here, once signed in, since the
+  // endpoint needs an authenticated caller.
   return (
+    <ConfigProvider>
     <JobAlertProvider>
     <Routes>
       <Route
@@ -61,5 +67,6 @@ export const ProtectedRoutes = () => {
       </Route>
     </Routes>
     </JobAlertProvider>
+    </ConfigProvider>
   );
 };

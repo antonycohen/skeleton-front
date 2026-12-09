@@ -87,7 +87,7 @@ Backend-agnostic business logic and state management:
 
 - `core-api` - API client (`skeletonApi`), endpoint classes and TanStack Query hooks
 - `core-api-models` - Shared Zod schemas and inferred TypeScript types
-- `core-config` - App configuration provider; `useConfig().isFeatureEnabled('<flag>')` reads backend feature flags from `GET /api/v1/app-configuration` (flags are declared in `core-api-models/src/lib/app-configuration/models.ts`)
+- `core-config` - App configuration provider; `useConfig().isFeatureEnabled('<flag>')` reads backend feature flags from `GET /api/v1/app-configuration`, per workspace (flags are declared in `core-api-models/src/lib/app-configuration/models.ts`)
 - `core-store-oauth` - OAuth state management using Zustand with cookie persistence
 - `core-store-session` - Session management, user context, and protected route components
 - `core-store-workspace` - Zustand store holding the current workspace id (sent as the `X-Skeleton-OrganizationId` header)
@@ -170,7 +170,7 @@ See the `routes` and `page-components` rules (`.claude/rules/`) for the detailed
 
 - Base URL from `VITE_API_URL` environment variable
 - Request/response keys are converted camelCase ↔ snake_case (axios-case-converter)
-- The current workspace id is sent in the `X-Skeleton-OrganizationId` header
+- The current workspace id is sent in the `X-Skeleton-OrganizationId` header, unless the request names its own: `ApiRequestConfig.workspaceId` (`null` for none), for an answer kept under a workspace in its query key, since the open workspace may change while the request waits for its token
 - Endpoint classes (e.g., `UsersEndpoint`, `ServiceAccountsEndpoint`, `AiConversationsEndpoint`) encapsulate API calls
 - Custom hooks wrap API calls with TanStack Query (e.g., `useGetUsers`, `useGetUserById`)
 
@@ -183,6 +183,8 @@ Models are defined in `packages/core-api-models/src/lib/<entity>/models.ts` usin
 #### Feature Flags, Quotas & Paywall
 
 - **Feature flags**: `useConfig().isFeatureEnabled('aiAssistant')` (`@skeleton/core-config`). Add a flag to `readFeaturesConfigurationsSchema` in `core-api-models/src/lib/app-configuration/models.ts`.
+  - Flags are read per workspace: the request carries the workspace (`X-Skeleton-OrganizationId`) so that a backend whose segment rules read it (`organization.id`) can answer differently from one workspace to another. `useGetAppConfiguration({ workspaceId })` keeps them under `['app-configuration', workspaceId]` and sends the request in that workspace (`null`: in none).
+  - `ConfigProvider` is mounted once around the app (flags outside any workspace) and again around a workspace's screens with its `workspaceId` (`protected-routes.tsx`); `useConfig` reads the nearest one. The workspace's screens wait for its flags, through the retries of a failed request, and render with the defaults only once every attempt failed: read at their default, a route behind a flag would redirect before the answer. The back office mounts one `ConfigProvider` (the admin's flags, outside any workspace) in its protected routes.
 - **Quotas** are generic: driven by `organization.activeQuotas` (each quota carries its feature `featureKey` / `displayName`). Never hardcode a product-specific quota.
 - **Paywall**: `const { openPaywall } = useOpenPaywall()` (`@skeleton/web-feature-payment`), then `openPaywall('quota_exceeded', { quota: '<featureKey>' })`, or `openPaywall('role')` / `openPaywall('sso')`.
 

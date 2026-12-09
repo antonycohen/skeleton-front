@@ -65,6 +65,9 @@
     },
     {
       "path": "../../packages/core-translations/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-config/tsconfig.lib.json"
     }
   ]
 }

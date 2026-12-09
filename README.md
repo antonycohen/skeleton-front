@@ -151,7 +151,7 @@ The frontend expects a backend that provides the following.
 - **JSON in snake_case**: request bodies and query params are converted from camelCase, responses back to camelCase (`axios-case-converter`).
 - **Sparse fieldsets**: `?fields=` selects (nested) fields to return; the frontend always asks for what it renders.
 - **Pagination**: collections take `offset` and `limit` query params and return the array body plus the `X-Total-Count`, `X-Limit` and `X-Offset` headers (exposed via CORS).
-- **Workspace context**: the current workspace id is sent in the `X-Skeleton-OrganizationId` header.
+- **Workspace context**: the current workspace id is sent in the `X-Skeleton-OrganizationId` header (none outside a workspace).
 - **Errors** are JSON bodies of the form:
 
 ```json
@@ -187,6 +187,6 @@ All under `/api/v1`:
 | `/customers`                                        | billing customers                                                                                                                                         |
 | `/customer-portal/sessions`                         | billing portal sessions (`/payment-method-update`, `/subscription-update`, `/subscription-cancel`)                                                        |
 | `/jobs`                                             | background jobs (polled by the job alerts widget)                                                                                                         |
-| `/app-configuration`                                | feature flags (`features_configurations`)                                                                                                                 |
+| `/app-configuration`                                | feature flags (`features_configurations`) of the caller, in the workspace of the `X-Skeleton-OrganizationId` header (or in none)                          |
 
 The exact calls are in `packages/core-api/src/lib/endpoints/*.ts`.

@@ -139,7 +139,7 @@ Singleton `skeletonApi` instance from `core-api`:
 
 - Base URL from `VITE_API_URL` environment variable
 - camelCase ↔ snake_case conversion of bodies and params
-- Current workspace sent in the `X-Skeleton-OrganizationId` header
+- Current workspace sent in the `X-Skeleton-OrganizationId` header, unless the request names its own (`ApiRequestConfig.workspaceId`, `null` for none)
 - Sparse fieldsets (`?fields=`) and offset/limit pagination (`X-Total-Count`, `X-Limit`, `X-Offset` headers)
 - Endpoint classes encapsulate API calls (e.g., `UsersEndpoint`, `OrganizationsEndpoint`, `ServiceAccountsEndpoint`, `AiConversationsEndpoint`)
 - Custom hooks wrap calls with TanStack Query (e.g., `useGetUsers`, `useGetUserById`, `useGetServiceAccounts`)
@@ -187,7 +187,7 @@ The full conventions are in the `api-model-guide` skill (`.claude/skills/api-mod
 
 ## Feature Flags, Quotas and Paywall
 
-- **Feature flags** come from `GET /api/v1/app-configuration`; read them with `useConfig().isFeatureEnabled('aiAssistant')` (`core-config`). Flags are declared in `core-api-models/src/lib/app-configuration/models.ts`.
+- **Feature flags** come from `GET /api/v1/app-configuration`; read them with `useConfig().isFeatureEnabled('aiAssistant')` (`core-config`). Flags are declared in `core-api-models/src/lib/app-configuration/models.ts`. They are read per workspace: a `ConfigProvider` around the app (outside any workspace) and another around a workspace's screens (`workspaceId`), which wait for its flags so that a route behind a flag does not redirect on the flag's default.
 - **Quotas** are generic: the UI reads `organization.activeQuotas` (feature `featureKey` / `displayName`), so a new quota needs no frontend change.
 - **Paywall**: `const { openPaywall } = useOpenPaywall()` from `web-feature-payment`, then `openPaywall('quota_exceeded', { quota: '<featureKey>' })`, `openPaywall('role')` or `openPaywall('sso')`.
 

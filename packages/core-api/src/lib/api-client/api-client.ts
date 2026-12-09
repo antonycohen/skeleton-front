@@ -44,6 +44,13 @@ const toStreamEvent = (raw: unknown): StreamEvent => {
   return raw as StreamEvent;
 };
 
+/**
+ * A request in a given workspace (null: in none), rather than in the one open when it is sent: it may
+ * wait for its token first, and the open workspace change meanwhile. For an answer kept under that
+ * workspace (a query key).
+ */
+export type ApiRequestConfig = AxiosRequestConfig & { workspaceId?: string | null };
+
 /** A request that already used the one retry a 401 is allowed. */
 type RetriableRequestConfig = InternalAxiosRequestConfig & { retriedAfterUnauthorized?: boolean };
 
@@ -80,7 +87,9 @@ class ApiClient {
         const token = await this.getValidToken();
         config.headers.Authorization = `Bearer ${token}`;
 
-        const workspaceId = useWorkspaceStore.getState().workspaceId;
+        const { workspaceId: requestedWorkspaceId } = config as ApiRequestConfig;
+        const workspaceId =
+          requestedWorkspaceId === undefined ? useWorkspaceStore.getState().workspaceId : requestedWorkspaceId;
         if (workspaceId) {
           config.headers['X-Skeleton-OrganizationId'] = workspaceId;
         }
@@ -144,7 +153,7 @@ class ApiClient {
 
   async request<T>(
     endpoint: string,
-    config: AxiosRequestConfig = {},
+    config: ApiRequestConfig = {},
   ): Promise<AxiosResponse<T>> {
     try {
       return await this.axiosInstance.request<T>({
@@ -162,7 +171,7 @@ class ApiClient {
   async getById<T>(
     endpoint: string,
     fields?: FieldQuery<T>,
-    config?: AxiosRequestConfig,
+    config?: ApiRequestConfig,
   ): Promise<T> {
     const response = await this.request<T>(endpoint, {
       ...config,
