@@ -2,7 +2,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
+
+const pkg = JSON.parse(
+  readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), 'package.json'),
+    'utf-8',
+  ),
+) as { version: string };
+
+// As skeleton-app: CI passes the real release version via APP_VERSION, the local package.json
+// version for dev builds. The sidebar shows it next to the environment badge.
+const appVersion = process.env.APP_VERSION || pkg.version;
 
 export default defineConfig(() => ({
   resolve: {
@@ -13,6 +27,9 @@ export default defineConfig(() => ({
   // dependency pre-bundles apart — sharing them makes each re-optimisation reload the other's pages.
   cacheDir:
     process.env.VITE_CACHE_DIR || '../../node_modules/.vite/apps/skeleton-bo-app',
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   server: {
     port: 4400,
     host: 'localhost',

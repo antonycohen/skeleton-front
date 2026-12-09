@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { IconBuilding, IconEye, IconRepeat } from '@tabler/icons-react';
 import { ReadLlmRun } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
-import { Badge, Button } from '@skeleton/web-components';
+import { Badge, Button, EntityRef } from '@skeleton/web-components';
 import { CollectionColumnHeader, CollectionRowActions, type CollectionColumnDef } from '@skeleton/web-collection';
 import { LlmRatingCounts, LlmRunStatusDot, useLlmFormat } from '../../shared';
 
@@ -75,16 +75,12 @@ export function useLlmRunsListColumns(): CollectionColumnDef<ReadLlmRun>[] {
         return (
           <div className="flex flex-col">
             {organizationId ? (
-              <Link to={`/workspaces/${organizationId}`} className="body underline underline-offset-2">
-                {organization?.name ?? organizationId.slice(0, 8)}
-              </Link>
+              <EntityRef kind="workspace" id={organizationId} name={organization?.name} className="body" />
             ) : (
               <span className="body-sm text-muted-foreground">{t('adminLlm.common.noWorkspace')}</span>
             )}
             {userId && (
-              <Link to={`/users/${userId}`} className="body-sm text-muted-foreground underline underline-offset-2">
-                {formatLlmUser(user) ?? userId.slice(0, 8)}
-              </Link>
+              <EntityRef kind="user" id={userId} name={formatLlmUser(user)} className="body-sm text-muted-foreground" />
             )}
           </div>
         );

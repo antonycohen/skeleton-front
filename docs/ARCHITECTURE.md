@@ -117,7 +117,7 @@ Used for global application state:
 Used for API data:
 
 - Custom hooks in `core-api/lib/queries/*`
-- Default `staleTime: Infinity`
+- Default `staleTime: Infinity` in the customer app; the back office uses a 30 s `staleTime` and refetches on window focus, so its record forms use `useRecordForm` (`web-form`) to keep the fields being edited across a refetch
 - Automatic cache invalidation on mutations
 
 ## Authentication Flow

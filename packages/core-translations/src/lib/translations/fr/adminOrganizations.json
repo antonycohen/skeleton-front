@@ -14,7 +14,6 @@
   "adminOrganizations.list.columns.status": "Statut",
   "adminOrganizations.list.columns.type": "Type",
   "adminOrganizations.list.createAction": "Créer un espace de travail",
-  "adminOrganizations.list.deleteAction": "Supprimer l'espace de travail",
   "adminOrganizations.list.description": "Gérez tous les espaces de travail clients.",
   "adminOrganizations.list.editAction": "Modifier l'espace de travail",
   "adminOrganizations.list.searchPlaceholder": "Rechercher des espaces de travail...",

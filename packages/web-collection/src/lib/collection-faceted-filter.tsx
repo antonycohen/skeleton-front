@@ -30,15 +30,17 @@ export interface CollectionFacetedFilterProps<TData extends RowData, TValue exte
     value: string;
     icon?: React.ComponentType<{ className?: string }>;
   }[];
+  /** One value at most: picking another replaces it (for an API filter that takes one). */
+  single?: boolean;
 }
 
 export function CollectionFacetedFilter<TData extends RowData, TValue extends CellData>({
   column,
   title,
   options,
+  single = false,
 }: CollectionFacetedFilterProps<TData, TValue>) {
   const { t } = useTranslation();
-  const facets = column?.getFacetedUniqueValues();
   const selectedValues = new Set(column?.getFilterValue() as string[]);
   return (
     <Popover>
@@ -96,6 +98,7 @@ export function CollectionFacetedFilter<TData extends RowData, TValue extends Ce
                       if (isSelected) {
                         selectedValues.delete(option.value);
                       } else {
+                        if (single) selectedValues.clear();
                         selectedValues.add(option.value);
                       }
                       const filterValues = Array.from(selectedValues);
@@ -118,11 +121,8 @@ export function CollectionFacetedFilter<TData extends RowData, TValue extends Ce
                       <option.icon className="text-muted-foreground h-4 w-4" />
                     )}
                     <span>{option.label}</span>
-                    {facets?.get(option.value) && (
-                      <span className="ml-auto flex h-4 w-4 items-center justify-center code">
-                        {facets.get(option.value)}
-                      </span>
-                    )}
+                    {/* No count beside an option: a collection is paged by the API, and its rows on
+                        screen would give the count of one page only. */}
                   </CommandItem>
                 );
               })}

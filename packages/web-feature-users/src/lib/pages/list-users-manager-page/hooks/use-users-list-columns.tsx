@@ -140,9 +140,7 @@ export function useUsersListColumns(): CollectionColumnDef<User>[] {
           row={row}
           actions={[
             {
-              // `/users/:id` is a read-only detail page; `EditUserManagerPage`
-              // exists but is mounted nowhere. Point this at a real edit route
-              // once there is one.
+              // `/users/:id` is a read-only detail page.
               label: t('adminUsers.actions.view'),
               icon: IconEye,
               linkTo: (user: User) => `/users/${user.id}`,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGetOrganizationById, useGetOrganizations } from '@skeleton/core-api';
 import { useTranslation } from '@skeleton/core-translations';
-import { SingleFacetFilter } from './single-facet-filter';
+import { SingleFacetFilter } from '@skeleton/web-components';
 import { useDebouncedValue } from './use-debounced-value';
 
 type OrganizationFacetFilterProps = {

@@ -18,6 +18,7 @@ export const OrganizationMembersTab = () => {
         useLocationAsState
         defaultSorting={[{ id: 'createdAt', desc: true }]}
         columns={columns}
+        rowHref={(row) => (row.user?.id ? `/users/${row.user.id}` : undefined)}
         filtersConfiguration={{
           textFilter: {
             placeholder: t('adminOrganizations.members.searchPlaceholder'),

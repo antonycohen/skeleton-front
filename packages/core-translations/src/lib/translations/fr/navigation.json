@@ -16,14 +16,19 @@
   "navigation.support.section": "Assistance",
   "navigation.support.documentation": "Documentation",
   "navigation.support.messageSupport": "Contacter le support",
-  "navigation.admin.clientsBilling": "Clients et facturation",
   "navigation.admin.workspaces": "Espaces de travail",
   "navigation.admin.users": "Utilisateurs",
-  "navigation.admin.payment": "Paiement",
   "navigation.admin.productGroups": "Groupes de produits",
   "navigation.admin.ai": "IA",
   "navigation.admin.llmRuns": "Exécutions LLM",
   "navigation.admin.agentRuns": "Exécutions d'agents",
-  "navigation.admin.llmConfiguration": "Configuration LLM",
-  "navigation.admin.intentVersions": "Versions d'intents"
+  "navigation.admin.intentVersions": "Versions d'intents",
+  "navigation.admin.brand": "Administration Skeleton",
+  "navigation.admin.environment": "Environnement : {environment}",
+  "navigation.admin.customers": "Clients",
+  "navigation.admin.platform": "Plateforme",
+  "navigation.admin.emailTemplates": "Modèles d'e-mails",
+  "navigation.admin.runs": "Exécutions",
+  "navigation.admin.configuration": "Configuration",
+  "navigation.admin.profilesIntents": "Profils et intents"
 }

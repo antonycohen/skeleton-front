@@ -22,6 +22,7 @@ import { DetailList, DetailRow, JsonBlock, useLlmFormat } from '../shared';
 import { IntentChangesCard } from './components/intent-changes-card';
 import { IntentPromptsCard, PROMPTS_CARD_ID, PromptsMode } from './components/intent-prompts-card';
 import { intentPrompts } from './intent-version-diff';
+import { shortId } from '@skeleton/core-utils';
 
 /** The versions of one intent are few; the previous one is looked for among the newest of them. */
 const SIBLINGS_LIMIT = 200;
@@ -93,7 +94,7 @@ export function LlmIntentVersionDetailsManagerPage() {
       ...(version?.name
         ? [{ label: version.name, to: `/llm/intents?name=${encodeURIComponent(version.name)}` }]
         : []),
-      { label: version ? `v${version.version ?? '?'}` : intentVersionId.slice(0, 8), to: `/llm/intents/${intentVersionId}` },
+      { label: version ? `v${version.version ?? '?'}` : shortId(intentVersionId), to: `/llm/intents/${intentVersionId}` },
     ],
     true,
   );

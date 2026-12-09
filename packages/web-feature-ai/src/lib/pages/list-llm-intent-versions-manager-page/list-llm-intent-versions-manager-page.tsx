@@ -65,6 +65,7 @@ export function LlmIntentVersionsListManagerPage() {
           key={name ?? ''}
           defaultSorting={[{ id: 'createdAt', desc: true }]}
           columns={columns}
+          rowHref={(row) => (row.id ? `/llm/intents/${row.id}` : undefined)}
           useQueryFn={useGetLlmIntentVersions}
           staticParams={staticParams}
           queryFields={{

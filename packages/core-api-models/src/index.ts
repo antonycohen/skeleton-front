@@ -1,3 +1,5 @@
+export * from './lib/admin-search';
+export * from './lib/admin-emails';
 export * from './lib/ai';
 export * from './lib/ai-conversations';
 export * from './lib/api-error';

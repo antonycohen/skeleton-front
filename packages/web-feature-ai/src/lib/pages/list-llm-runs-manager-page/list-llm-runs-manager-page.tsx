@@ -55,6 +55,7 @@ export function LlmRunsListManagerPage() {
           onPageSizeChange={setPageSize}
           defaultSorting={[{ id: 'createdAt', desc: true }]}
           columns={columns}
+          rowHref={(row) => (row.id ? `/llm/runs/${row.id}` : undefined)}
           useQueryFn={useGetLlmRuns}
           staticParams={apiFilter}
           queryFields={{

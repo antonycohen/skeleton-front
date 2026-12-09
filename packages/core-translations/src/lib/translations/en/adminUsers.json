@@ -15,11 +15,6 @@
   "adminUsers.status.pending": "Pending",
   "adminUsers.status.invited": "Invited",
   "adminUsers.status.deleted": "Deleted",
-  "adminUsers.edit.title": "User details",
-  "adminUsers.edit.firstName": "First Name",
-  "adminUsers.edit.lastName": "Last Name",
-  "adminUsers.edit.reset": "Reset",
-  "adminUsers.edit.submit": "Submit",
   "adminUsers.detail.notFoundTitle": "User not found",
   "adminUsers.detail.notFoundDescription": "This user could not be loaded.",
   "adminUsers.detail.createdUpdated": "Created {created} · Updated {updated}",
@@ -72,5 +67,7 @@
   "adminUsers.liftSignInBlock.user": "User: {user}",
   "adminUsers.liftSignInBlock.warning": "The directory of {workspace} blocked this account when it deprovisioned the person. Once lifted, they can sign in again to every workspace they still belong to; their membership of {workspace} stays suspended. Only do this after verifying the person's identity following the support procedure.",
   "adminUsers.liftSignInBlock.success": "Sign-in block lifted",
-  "adminUsers.liftSignInBlock.failure": "Failed to lift the sign-in block"
+  "adminUsers.liftSignInBlock.failure": "Failed to lift the sign-in block",
+  "adminUsers.detail.workspaces.columns.role": "Role",
+  "adminUsers.detail.llmRuns": "LLM runs"
 }

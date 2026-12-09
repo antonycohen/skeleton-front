@@ -12,6 +12,7 @@ import { LlmRunSummaryCard } from './components/llm-run-summary-card';
 import { LlmRunAttemptsCard } from './components/llm-run-attempts-card';
 import { LlmRunPayloadCards } from './components/llm-run-payload-cards';
 import { LlmRunRatingCard } from './components/llm-run-rating-card';
+import { shortId } from '@skeleton/core-utils';
 
 export function LlmRunDetailsManagerPage() {
   const { runId = '' } = useParams<{ runId: string }>();
@@ -38,7 +39,7 @@ export function LlmRunDetailsManagerPage() {
     );
   };
 
-  const title = run?.intent ?? t('adminLlm.run.fallbackTitle', { id: runId.slice(0, 8) });
+  const title = run?.intent ?? t('adminLlm.run.fallbackTitle', { id: shortId(runId) });
   const breadcrumbs = useBreadcrumb(
     [
       { label: t('adminLlm.breadcrumb.home'), to: '/' },

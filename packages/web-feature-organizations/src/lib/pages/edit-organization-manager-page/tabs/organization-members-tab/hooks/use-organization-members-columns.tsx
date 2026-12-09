@@ -14,7 +14,7 @@ import {
 } from '@skeleton/web-collection';
 import { Link } from 'react-router-dom';
 import { IconEye, IconShieldCheck, IconShieldOff } from '@tabler/icons-react';
-import { format } from 'date-fns';
+import { formatDate } from '@skeleton/core-utils';
 import { useTranslation } from '@skeleton/core-translations';
 
 const mfaVariants: Record<'on' | 'off', 'success' | 'warning'> = {
@@ -35,7 +35,7 @@ const getFullName = (member: OrganizationMember) => {
 };
 
 export function useOrganizationMembersColumns(): CollectionColumnDef<OrganizationMember>[] {
-  const { t } = useTranslation();
+  const { t, intl } = useTranslation();
   return [
     {
       id: 'member',
@@ -125,7 +125,7 @@ export function useOrganizationMembersColumns(): CollectionColumnDef<Organizatio
       ),
       cell: ({ row }) => {
         const value = row.getValue('createdAt') as string | null;
-        return <div>{value ? format(new Date(value), 'dd/MM/yyyy') : '-'}</div>;
+        return <div>{formatDate(value, { locale: intl.locale })}</div>;
       },
     },
     {

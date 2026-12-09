@@ -2,12 +2,10 @@ import {Collection} from '@skeleton/web-collection';
 import {useUsersListColumns} from './hooks/use-users-list-columns';
 import {useGetUsers} from '@skeleton/core-api';
 import {LayoutContent, LayoutHeader, LayoutTopbar, useBreadcrumb,} from '@skeleton/web-layout';
-import {useStaticAssetsUrl} from "@skeleton/core-utils";
 import {useTranslation} from "@skeleton/core-translations";
 
 export function UsersListManagerPage() {
   const columns = useUsersListColumns();
-  const assetsUrl = useStaticAssetsUrl();
   const {t} = useTranslation();
   const breadcrumbs = useBreadcrumb([
     { label: t('adminUsers.breadcrumb.home'), to: '/' },
@@ -21,21 +19,15 @@ export function UsersListManagerPage() {
           breadcrumbs={breadcrumbs}
         />
       </header>
-      <LayoutContent>
-        <div className="relative">
-          <LayoutHeader
-            pageTitle={t('adminUsers.list.title')}
-            pageDescription={t('adminUsers.list.description')}
-          />
-          <img
-            src={`${assetsUrl}/header-illustration.svg`}
-            alt=""
-            className="pointer-events-none absolute top-1/2 right-0 h-[88px] w-[264px] -translate-y-1/2 object-cover max-md:hidden"
-          />
-        </div>
+      <LayoutContent width="full">
+        <LayoutHeader
+          pageTitle={t('adminUsers.list.title')}
+          pageDescription={t('adminUsers.list.description')}
+        />
         <Collection
           useLocationAsState
           columns={columns}
+          rowHref={(row) => (row.id ? `/users/${row.id}` : undefined)}
           filtersConfiguration={{
             textFilter: {
               placeholder: t('adminUsers.list.searchPlaceholder'),

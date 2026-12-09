@@ -25,7 +25,7 @@ export function ProductGroupsListManagerPage() {
       <header className="sticky top-0 z-30">
         <LayoutTopbar breadcrumbs={breadcrumbs} />
       </header>
-      <LayoutContent>
+      <LayoutContent width="full">
         <LayoutHeader
           pageTitle={t('adminPayment.productGroups.title')}
           pageDescription={t('adminPayment.productGroups.description')}
@@ -33,6 +33,7 @@ export function ProductGroupsListManagerPage() {
         <Collection
           useLocationAsState
           columns={columns}
+          rowHref={(row) => (row.id ? `/payment/product-groups/${row.id}` : undefined)}
           filtersConfiguration={{
             textFilter: {
               placeholder: t('adminPayment.productGroups.searchPlaceholder'),

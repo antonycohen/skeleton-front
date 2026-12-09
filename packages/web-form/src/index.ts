@@ -9,4 +9,5 @@ export * from './lib/inputs/controlled-color-token-input';
 export * from './lib/inputs/controlled-color-picker-input';
 export * from './lib/helper/create-connected-inputs';
 export * from './lib/helper/handle-api-error';
+export * from './lib/helper/use-record-form';
 

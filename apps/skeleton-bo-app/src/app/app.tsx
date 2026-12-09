@@ -9,10 +9,15 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { RootRoutes } from './routes/root-routes';
 import { Toaster } from '@skeleton/web-components';
 
+/**
+ * Staff watch statuses change (jobs, LLM runs, pending deletions): data is fresh for 30 s, then read
+ * again when a screen shows it or the tab comes back to the front. (The customer app keeps Infinity.)
+ */
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: Infinity,
+      staleTime: 30_000,
+      refetchOnWindowFocus: true,
     },
   },
 });

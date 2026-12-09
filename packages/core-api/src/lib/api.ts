@@ -1,4 +1,6 @@
 import {ApiClient, ApiClientConfig} from './api-client/api-client';
+import {AdminEmailsEndpoint} from './endpoints/admin-emails';
+import {AdminSearchEndpoint} from './endpoints/admin-search';
 import {AiConversationsEndpoint} from './endpoints/ai-conversations';
 import {AppConfigurationEndpoint} from './endpoints/app-configuration';
 import {CustomerPortalEndpoint} from './endpoints/customer-portal';
@@ -23,6 +25,8 @@ import {WorkspaceArchivesEndpoint} from './endpoints/workspace-archives';
 
 class SkeletonApi {
   private readonly client: ApiClient;
+  public readonly adminEmails: AdminEmailsEndpoint;
+  public readonly adminSearch: AdminSearchEndpoint;
   public readonly aiConversations: AiConversationsEndpoint;
   public readonly appConfiguration: AppConfigurationEndpoint;
   public readonly customerPortal: CustomerPortalEndpoint;
@@ -47,6 +51,8 @@ class SkeletonApi {
 
   constructor(config: ApiClientConfig) {
     this.client = new ApiClient(config);
+    this.adminEmails = new AdminEmailsEndpoint(this.client);
+    this.adminSearch = new AdminSearchEndpoint(this.client);
     this.aiConversations = new AiConversationsEndpoint(this.client);
     this.appConfiguration = new AppConfigurationEndpoint(this.client);
     this.customerPortal = new CustomerPortalEndpoint(this.client);

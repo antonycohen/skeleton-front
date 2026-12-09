@@ -11,7 +11,6 @@
   "adminPayment.productGroups.column.status": "Status",
   "adminPayment.productGroups.column.created": "Created",
   "adminPayment.productGroups.action.edit": "Edit Product Group",
-  "adminPayment.productGroups.action.delete": "Delete Product Group",
   "adminPayment.productGroup.fallbackName": "Product Group",
   "adminPayment.productGroup.tab.profile": "Profile",
   "adminPayment.productGroup.tab.products": "Products",
@@ -83,5 +82,14 @@
   "adminPayment.quotas.empty": "No quotas defined.",
   "adminPayment.quotas.selectPlaceholder": "Select a quota",
   "adminPayment.quotas.add": "Add quota",
-  "adminPayment.quotas.remove": "Remove quota"
+  "adminPayment.quotas.remove": "Remove quota",
+  "adminPayment.prices.confirm.thisPrice": "this price",
+  "adminPayment.prices.confirm.disableTitle": "Disable the price {price}?",
+  "adminPayment.prices.confirm.disableTitleWithProduct": "Disable the price {price} of {product}?",
+  "adminPayment.prices.confirm.disableDescription": "{amount}. Inactive prices are hidden from billing flows: it is no longer offered.",
+  "adminPayment.prices.confirm.disable": "Disable price",
+  "adminPayment.prices.confirm.activateTitle": "Activate the price {price}?",
+  "adminPayment.prices.confirm.activateTitleWithProduct": "Activate the price {price} of {product}?",
+  "adminPayment.prices.confirm.activateDescription": "{amount}. It shows in billing flows again.",
+  "adminPayment.prices.confirm.activate": "Activate price"
 }

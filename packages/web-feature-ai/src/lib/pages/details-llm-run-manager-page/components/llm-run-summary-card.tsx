@@ -1,6 +1,7 @@
 import { ReadLlmRun } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
-import { Badge, Card, CardTitle } from '@skeleton/web-components';
+import { Badge, Card, CardTitle, EntityRef } from '@skeleton/web-components';
+import { shortId } from '@skeleton/core-utils';
 import { DetailList, DetailRow, LlmRunStatusBadge, useLlmFormat } from '../../shared';
 
 /** Everything the run row says about the call: what ran, for whom, at what cost. */
@@ -38,22 +39,24 @@ export function LlmRunSummaryCard({ run }: { run: ReadLlmRun }) {
             </span>
           ) : null}
         </DetailRow>
-        <DetailRow label={t('adminLlm.columns.workspace')} linkTo={run.organizationId ? `/workspaces/${run.organizationId}` : null}>
-          {run.organizationId ? (run.organization?.name ?? run.organizationId) : t('adminLlm.common.noWorkspace')}
+        <DetailRow label={t('adminLlm.columns.workspace')}>
+          {run.organizationId ? (
+            <EntityRef kind="workspace" id={run.organizationId} name={run.organization?.name} />
+          ) : (
+            t('adminLlm.common.noWorkspace')
+          )}
         </DetailRow>
-        <DetailRow label={t('adminLlm.columns.user')} linkTo={run.userId ? `/users/${run.userId}` : null}>
-          {run.userId ? (formatLlmUser(run.user) ?? run.userId) : null}
+        <DetailRow label={t('adminLlm.columns.user')}>
+          {run.userId ? <EntityRef kind="user" id={run.userId} name={formatLlmUser(run.user)} /> : null}
         </DetailRow>
         <DetailRow label={t('adminLlm.agentRun.contextSource')}>{run.contextSource}</DetailRow>
-        <DetailRow label={t('adminLlm.columns.job')} mono>
-          {run.jobId}
-        </DetailRow>
+        <DetailRow label={t('adminLlm.columns.job')}>{run.jobId ? <EntityRef kind="job" id={run.jobId} /> : null}</DetailRow>
         <DetailRow label={t('adminLlm.agentRun.conversation')} mono>
           {run.conversationId}
         </DetailRow>
         <DetailRow label={t('adminLlm.runs.filters.call')} mono linkTo={run.invocationId ? `/llm/runs?invocation=${run.invocationId}` : null}>
           {run.invocationId
-            ? `${run.invocationId.slice(0, 8)}… · ${t('adminLlm.timeline.attempt', { attempt: run.attempt ?? '-' })}`
+            ? `${shortId(run.invocationId)}… · ${t('adminLlm.timeline.attempt', { attempt: run.attempt ?? '-' })}`
             : null}
         </DetailRow>
         <DetailRow label={t('adminLlm.columns.tokensInOut')}>

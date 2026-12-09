@@ -15,11 +15,6 @@
   "adminUsers.status.pending": "En attente",
   "adminUsers.status.invited": "Invité",
   "adminUsers.status.deleted": "Supprimé",
-  "adminUsers.edit.title": "Détail de l'utilisateur",
-  "adminUsers.edit.firstName": "Prénom",
-  "adminUsers.edit.lastName": "Nom",
-  "adminUsers.edit.reset": "Réinitialiser",
-  "adminUsers.edit.submit": "Envoyer",
   "adminUsers.detail.notFoundTitle": "Utilisateur introuvable",
   "adminUsers.detail.notFoundDescription": "Cet utilisateur n'a pas pu être chargé.",
   "adminUsers.detail.createdUpdated": "Créé le {created} · Mis à jour le {updated}",
@@ -72,5 +67,7 @@
   "adminUsers.liftSignInBlock.user": "Utilisateur : {user}",
   "adminUsers.liftSignInBlock.warning": "L'annuaire de {workspace} a bloqué ce compte en déprovisionnant la personne. Une fois le blocage levé, elle peut de nouveau se connecter à chaque espace de travail dont elle est encore membre ; son appartenance à {workspace} reste suspendue. Ne le faites qu'après avoir vérifié l'identité de la personne en suivant la procédure du support.",
   "adminUsers.liftSignInBlock.success": "Blocage de connexion levé",
-  "adminUsers.liftSignInBlock.failure": "Échec de la levée du blocage de connexion"
+  "adminUsers.liftSignInBlock.failure": "Échec de la levée du blocage de connexion",
+  "adminUsers.detail.workspaces.columns.role": "Rôle",
+  "adminUsers.detail.llmRuns": "Exécutions LLM"
 }

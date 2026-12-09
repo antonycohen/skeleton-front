@@ -16,6 +16,26 @@ export type BreadcrumbItemConfig = {
 };
 
 /**
+ * The back office's crumbs of a record a workspace owns, rooted in the entity tree whatever list led
+ * there: Home › Workspaces › the workspace › its tab listing that kind of record (Members…). The
+ * record's own crumbs follow. A workspace not read yet shows as "…". `labels` are the first two
+ * crumbs, translated by the caller.
+ */
+export function workspaceRootedCrumbs(
+  workspace: { id?: string | null; name?: string | null } | null | undefined,
+  section: { label: string; tab: string },
+  labels: { home: string; workspaces: string },
+): BreadcrumbItemConfig[] {
+  const base = workspace?.id ? `/workspaces/${workspace.id}` : '/workspaces';
+  return [
+    { label: labels.home, to: '/' },
+    { label: labels.workspaces, to: '/workspaces' },
+    { label: workspace?.name ?? '…', to: base },
+    { label: section.label, to: workspace?.id ? `${base}/${section.tab}` : base },
+  ];
+}
+
+/**
  * The navbar breadcrumb: the root is the current section, the last item is
  * the page. On mobile only the last item shows.
  */

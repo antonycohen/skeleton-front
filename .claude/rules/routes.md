@@ -52,7 +52,7 @@ List + detail-with-tabs:
    ```tsx
    <Route path="<segment>/*" element={<Admin<Entity>Routes />} />
    ```
-4. Add the sidebar entry: either in the BO app's navigation files (`apps/skeleton-bo-app/src/app/navigation/*`) or directly in `mainNavigationGroups` in `protected-routes.tsx`. Titles go through `t()`.
+4. Add the sidebar entry to the section's hook (`apps/skeleton-bo-app/src/app/hooks/use-<section>-navigation.ts`: customers, platform, ai), or directly in `mainNavigationGroups` in `protected-routes.tsx` for an entry of its own. A sub-item folded under a group is lit by `withCurrentPage` (`apps/skeleton-bo-app/src/app/navigation/navigation-items.ts`), applied to the section in `protected-routes.tsx`. Titles go through `t()`.
 
 ## Adding a workspace route (customer app)
 

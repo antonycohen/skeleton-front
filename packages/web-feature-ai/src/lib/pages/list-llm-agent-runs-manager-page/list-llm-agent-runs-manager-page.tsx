@@ -5,6 +5,7 @@ import { LayoutContent, LayoutHeader, LayoutTopbar, useBreadcrumb } from '@skele
 import { useLlmAgentRunsListColumns } from './hooks/use-llm-agent-runs-list-columns';
 import { useLlmAgentRunsFilters } from './hooks/use-llm-agent-runs-filters';
 import { LlmAgentRunsFiltersBar } from './components/llm-agent-runs-filters-bar';
+import { llmAgentRunPath } from '../shared';
 
 export function LlmAgentRunsListManagerPage() {
   const { t } = useTranslation();
@@ -35,6 +36,7 @@ export function LlmAgentRunsListManagerPage() {
           key={JSON.stringify(apiFilter)}
           defaultSorting={[{ id: 'startedAt', desc: true }]}
           columns={columns}
+          rowHref={(row) => (row.id ? llmAgentRunPath(row.id) : undefined)}
           useQueryFn={useGetLlmAgentRuns}
           staticParams={apiFilter}
           queryFields={{

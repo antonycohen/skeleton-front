@@ -1,7 +1,9 @@
 import { LayoutGridIcon, UsersIcon } from 'lucide-react';
 import { useTranslation } from '@skeleton/core-translations';
+import type { NavigationItems } from '../navigation/navigation-items';
 
-export const useClientBillingNavigation = () => {
+/** Who uses the product: the workspaces, and their users. */
+export const useCustomersNavigation = (): NavigationItems => {
   const { t } = useTranslation();
 
   return [

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   LayoutContent,
   LayoutHeader,
@@ -23,6 +23,7 @@ import {
 import { useGetUserById } from '@skeleton/core-api';
 import { type ReadUser, userDisplayName } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
+import { formatDateTime } from '@skeleton/core-utils';
 import { UserStatusBadge } from '../shared';
 import { UserWorkspacesSection } from './components/user-workspaces-section';
 import { ResetUserMfaModal } from './modals/reset-user-mfa-modal';
@@ -36,12 +37,6 @@ function getInitials(user: Pick<ReadUser, 'firstName' | 'lastName' | 'email'>): 
   return user.email?.trim()?.[0]?.toUpperCase() ?? '?';
 }
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString();
-}
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -57,7 +52,10 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 export function UserDetailManagerPage() {
   const { userId = '' } = useParams<{ userId: string }>();
   const [resetMfaOpen, setResetMfaOpen] = useState(false);
-  const { t, isKeyExist } = useTranslation();
+  const { t, isKeyExist, intl } = useTranslation();
+  // A date and time in the viewer's language, or — when there is none or it cannot be read.
+  const formatDate = (value: string | null | undefined) =>
+    formatDateTime(value, { locale: intl.locale });
 
   const {
     data: user,
@@ -185,6 +183,10 @@ export function UserDetailManagerPage() {
               })}
             </span>
           </div>
+          {/* The model calls made for this person, in any workspace. */}
+          <Button variant="outline" className="ml-auto" asChild>
+            <Link to={`/llm/runs?user=${user.id}`}>{t('adminUsers.detail.llmRuns')}</Link>
+          </Button>
         </div>
 
         {user.signInBlockedAt && <SignInBlockCard user={user} formatDate={formatDate} />}

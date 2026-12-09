@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { CheckIcon, PlusCircleIcon } from 'lucide-react';
 import { useTranslation } from '@skeleton/core-translations';
 import { cn } from '@skeleton/core-utils';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 import {
-  Badge,
-  Button,
   Command,
   CommandEmpty,
   CommandGroup,
@@ -12,11 +12,9 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Separator,
-} from '@skeleton/web-components';
+} from '../ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Separator } from '../ui/separator';
 
 export type FacetOption = { value: string; label: string; hint?: string };
 
@@ -98,7 +96,7 @@ export function SingleFacetFilter({
             onValueChange={onSearchChange ? handleSearch : undefined}
           />
           <CommandList>
-            <CommandEmpty>{isLoading ? t('adminLlm.filters.searching') : t('collection.filter.noResults')}</CommandEmpty>
+            <CommandEmpty>{isLoading ? t('components.singleFacetFilter.searching') : t('collection.filter.noResults')}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = option.value === value;
@@ -133,7 +131,7 @@ export function SingleFacetFilter({
                     }}
                     className="justify-center text-center"
                   >
-                    {t('adminLlm.filters.clear')}
+                    {t('components.singleFacetFilter.clear')}
                   </CommandItem>
                 </CommandGroup>
               </>

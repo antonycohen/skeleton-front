@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ListIcon } from 'lucide-react';
 import { useGetLlmAgentRunById } from '@skeleton/core-api';
 import { useTranslation } from '@skeleton/core-translations';
-import { Button, Card, CardDescription, CardTitle, Skeleton } from '@skeleton/web-components';
+import { Button, Card, CardDescription, CardTitle, EntityRef, Skeleton } from '@skeleton/web-components';
+import { shortId } from '@skeleton/core-utils';
 import { LayoutContent, LayoutHeader, LayoutTopbar, useBreadcrumb } from '@skeleton/web-layout';
 import {
   DetailList,
@@ -32,7 +33,7 @@ function LlmAgentRunDetails({ agentRunId }: { agentRunId: string }) {
   // No `fields`: the API answers everything, steps and LLM runs included.
   const { data: run, isLoading, error } = useGetLlmAgentRunById({ id: agentRunId }, { enabled: !!agentRunId });
 
-  const title = run?.agent ?? t('adminLlm.agentRun.fallbackTitle', { id: agentRunId.slice(0, 8) });
+  const title = run?.agent ?? t('adminLlm.agentRun.fallbackTitle', { id: shortId(agentRunId) });
   const breadcrumbs = useBreadcrumb(
     [
       { label: t('adminLlm.breadcrumb.home'), to: '/' },
@@ -119,20 +120,24 @@ function LlmAgentRunDetails({ agentRunId }: { agentRunId: string }) {
                   <DetailRow label={t('adminLlm.columns.started')}>{formatLlmDate(run.startedAt)}</DetailRow>
                   <DetailRow label={t('adminLlm.columns.ended')}>{formatLlmDate(run.endedAt)}</DetailRow>
                   <DetailRow label={t('adminLlm.columns.duration')}>{formatDurationMs(run.durationMs)}</DetailRow>
-                  <DetailRow label={t('adminLlm.agentRun.parentRun')} mono linkTo={run.parentRunId ? agentRunPath(run.parentRunId) : null}>
-                    {run.parentRunId}
+                  <DetailRow label={t('adminLlm.agentRun.parentRun')}>
+                    {run.parentRunId ? <EntityRef kind="agentRun" id={run.parentRunId} /> : null}
                   </DetailRow>
                   <DetailRow label={t('adminLlm.agentRun.replayedStep')} mono>
                     {run.replayedStep}
                   </DetailRow>
-                  <DetailRow label={t('adminLlm.columns.workspace')} linkTo={run.organizationId ? `/workspaces/${run.organizationId}` : null}>
-                    {run.organizationId ? (run.organization?.name ?? run.organizationId) : t('adminLlm.common.noWorkspace')}
+                  <DetailRow label={t('adminLlm.columns.workspace')}>
+                    {run.organizationId ? (
+                      <EntityRef kind="workspace" id={run.organizationId} name={run.organization?.name} />
+                    ) : (
+                      t('adminLlm.common.noWorkspace')
+                    )}
                   </DetailRow>
-                  <DetailRow label={t('adminLlm.columns.user')} linkTo={run.userId ? `/users/${run.userId}` : null}>
-                    {run.userId ? (formatLlmUser(run.user) ?? run.userId) : null}
+                  <DetailRow label={t('adminLlm.columns.user')}>
+                    {run.userId ? <EntityRef kind="user" id={run.userId} name={formatLlmUser(run.user)} /> : null}
                   </DetailRow>
-                  <DetailRow label={t('adminLlm.columns.job')} mono>
-                    {run.jobId}
+                  <DetailRow label={t('adminLlm.columns.job')}>
+                    {run.jobId ? <EntityRef kind="job" id={run.jobId} /> : null}
                   </DetailRow>
                   <DetailRow label={t('adminLlm.agentRun.conversation')} mono>
                     {run.conversationId}

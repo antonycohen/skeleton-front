@@ -8,6 +8,7 @@ import type { User, UserStatus } from '@skeleton/core-api-models';
 import { Avatar, AvatarFallback, Badge, Button } from '@skeleton/web-components';
 import { api, collection, daysAgo, makeUser, mock, users } from '@skeleton/storybook-support';
 import { Collection } from './collection';
+import { CollectionDefaultsProvider } from './collection-defaults';
 import { CollectionColumnHeader } from './collection-column-header';
 import { CollectionRowActions } from './collection-row-actions';
 
@@ -221,3 +222,28 @@ export const Empty: Story = {
 
 /** A failing request renders as an empty table. */
 export const Failed: Story = { name: 'Error', parameters: { msw: [mock.error('/users')] } };
+
+/** A click on a row's empty space opens its page (`rowHref`); its links and menus keep their own click. */
+export const ClickableRows: Story = {
+  args: { rowHref: (user: User) => `/users/${user.id}` },
+};
+
+/**
+ * An app's defaults (`CollectionDefaultsProvider`), as the back office sets them: 25 rows, and one
+ * search per pause in typing (300 ms) instead of one per keystroke.
+ */
+export const AppDefaults: Story = {
+  decorators: [
+    (Story) => (
+      <CollectionDefaultsProvider value={{ pageSize: 25, pageSizeOptions: [10, 25, 50, 100], searchDebounceMs: 300 }}>
+        <Story />
+      </CollectionDefaultsProvider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('lea.bernard@acme.io');
+    await userEvent.type(canvas.getByPlaceholderText('Search users...'), 'globex');
+    await expect(await canvas.findByText('sarah.cohen@globex.com')).toBeInTheDocument();
+  },
+};

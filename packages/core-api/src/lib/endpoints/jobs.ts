@@ -27,10 +27,11 @@ export class JobsEndpoint {
   async getJobs(
     params: GetCollectionQueryParams<ReadJob, GetJobsFilter>,
   ): Promise<ApiCollectionResponse<ReadJob>> {
-    const { fields, offset, limit, filters, sort } = params;
+    const { fields, offset, limit, filters, staticParams, sort } = params;
     return this.client.getCollection<ReadJob>('/api/v1/jobs', fields, {
       offset,
       limit,
+      ...staticParams,
       ...filters,
       sort,
     });

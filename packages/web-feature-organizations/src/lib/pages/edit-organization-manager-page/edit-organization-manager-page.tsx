@@ -1,5 +1,5 @@
 import { Outlet, useParams } from 'react-router-dom';
-import { TabNavLinks } from '@skeleton/web-components';
+import { CopyCustomerAppLink, TabNavLinks } from '@skeleton/web-components';
 import {
   LayoutContent,
   LayoutHeader,
@@ -63,7 +63,10 @@ export function OrganizationEditManagerPage() {
         <LayoutTopbar breadcrumbs={breadcrumbs} />
       </header>
       <LayoutContent>
-        <LayoutHeader pageTitle={displayName} />
+        <LayoutHeader
+          pageTitle={displayName}
+          actions={<CopyCustomerAppLink workspaceId={organizationId} path="/dashboard" />}
+        />
         <TabNavLinks items={getTabItems(organizationId, t)} fullWidth />
         {/*
           No max-width here: over half these tabs are Collections whose columns

@@ -3,7 +3,9 @@ import { useParams } from 'react-router-dom';
 import { useGetAdminProductGroupById, useUpdatePrice } from '@skeleton/core-api';
 import { ReadPrice, ReadProduct } from '@skeleton/core-api-models';
 import { toast } from 'sonner';
-import { useTranslation } from '@skeleton/core-translations';
+import { type TFunction, useTranslation } from '@skeleton/core-translations';
+import { ConfirmDialog } from '@skeleton/web-components';
+import { formatAmount } from '../../../../utils/format-amount';
 import { NewProductModal } from './modals/new-product-modal';
 import { EditProductModal } from './modals/edit-product-modal';
 import { NewPriceModal } from './modals/new-price-modal';
@@ -73,12 +75,17 @@ export const ProductGroupProductsTab = () => {
     onError: () => toast.error(t('adminPayment.prices.updateFailed')),
   });
 
-  const handleTogglePrice = (price: ReadPrice) => {
-    if (!price.id) return;
-    updatePrice.mutate({
-      id: price.id,
-      data: { active: !(price.active ?? false) },
-    });
+  /** The price whose Activate / Disable was clicked, waiting for the confirmation. */
+  const [togglingPrice, setTogglingPrice] = useState<ReadPrice | null>(null);
+
+  const confirmTogglePrice = () => {
+    if (togglingPrice?.id) {
+      updatePrice.mutate({
+        id: togglingPrice.id,
+        data: { active: !(togglingPrice.active ?? false) },
+      });
+    }
+    setTogglingPrice(null);
   };
 
   return (
@@ -100,7 +107,7 @@ export const ProductGroupProductsTab = () => {
           selectedProduct={selectedProduct}
           onCreate={() => setIsNewPriceOpen(true)}
           onEdit={setEditingPrice}
-          onToggle={handleTogglePrice}
+          onToggle={setTogglingPrice}
           isToggling={updatePrice.isPending}
         />
       </div>
@@ -131,6 +138,48 @@ export const ProductGroupProductsTab = () => {
           onOpenChange={(open) => !open && setEditingPrice(null)}
         />
       ) : null}
+      {togglingPrice ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setTogglingPrice(null)}
+          onConfirm={confirmTogglePrice}
+          {...describePriceToggle(togglingPrice, selectedProduct?.name, t)}
+        />
+      ) : null}
     </>
   );
 };
+
+const INTERVAL_KEYS: Record<string, string> = {
+  day: 'adminPayment.prices.perDay',
+  week: 'adminPayment.prices.perWeek',
+  month: 'adminPayment.prices.perMonth',
+  year: 'adminPayment.prices.perYear',
+};
+
+/** The confirmation of an Activate / Disable: the price by name, of its product, with its amount. */
+function describePriceToggle(price: ReadPrice, productName: string | null | undefined, t: TFunction) {
+  const label = price.nickname || price.lookupKey || t('adminPayment.prices.confirm.thisPrice');
+  const interval = price.recurringInterval
+    ? INTERVAL_KEYS[price.recurringInterval]
+      ? t(INTERVAL_KEYS[price.recurringInterval])
+      : `/ ${price.recurringInterval}`
+    : null;
+  const amount = `${formatAmount(price.unitAmountInCents, price.currency)}${interval ? ` ${interval}` : ''}`;
+  const values = { price: label, product: productName ?? '' };
+  return price.active
+    ? {
+        title: productName
+          ? t('adminPayment.prices.confirm.disableTitleWithProduct', values)
+          : t('adminPayment.prices.confirm.disableTitle', values),
+        description: t('adminPayment.prices.confirm.disableDescription', { amount }),
+        confirmLabel: t('adminPayment.prices.confirm.disable'),
+      }
+    : {
+        title: productName
+          ? t('adminPayment.prices.confirm.activateTitleWithProduct', values)
+          : t('adminPayment.prices.confirm.activateTitle', values),
+        description: t('adminPayment.prices.confirm.activateDescription', { amount }),
+        confirmLabel: t('adminPayment.prices.confirm.activate'),
+      };
+}

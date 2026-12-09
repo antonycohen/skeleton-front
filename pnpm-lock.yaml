@@ -359,6 +359,8 @@ importers:
 
   packages/web-feature-dashboard: {}
 
+  packages/web-feature-emails: {}
+
   packages/web-feature-login: {}
 
   packages/web-feature-organizations: {}

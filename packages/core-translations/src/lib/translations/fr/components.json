@@ -101,5 +101,22 @@
   "components.teamSwitcher.empty": "Aucun espace de travail trouvé",
   "components.teamSwitcher.manage": "Gérer les espaces de travail",
   "components.teamSwitcher.create": "Créer un espace de travail",
-  "components.teamSwitcher.truncated": "{count} espaces de travail affichés sur {total}"
+  "components.teamSwitcher.truncated": "{count} espaces de travail affichés sur {total}",
+  "components.copyText.failed": "Copie impossible : le navigateur a refusé l'accès au presse-papiers.",
+  "components.customerAppLink.copy": "Copier le lien de l'app client",
+  "components.customerAppLink.copied": "Lien de l'app client copié",
+  "components.customerAppLink.tooltip": "L'adresse de cet écran dans l'app client, à envoyer au client. Vous ne pouvez l'ouvrir que si vous êtes membre de l'espace de travail.",
+  "components.entityRef.kind.workspace": "Espace de travail",
+  "components.entityRef.kind.user": "Utilisateur",
+  "components.entityRef.kind.llmRun": "Exécution LLM",
+  "components.entityRef.kind.agentRun": "Exécution d'agent",
+  "components.entityRef.kind.job": "Tâche",
+  "components.entityRef.copyId": "{kind} : copier l'identifiant complet",
+  "components.entityRef.copyFullId": "Copier l'identifiant complet",
+  "components.entityRef.copied": "Identifiant copié ({kind})",
+  "components.staffActing.title": "{action} pour <em>{workspace}</em> ?",
+  "components.staffActing.description": "Vous agissez sur l'espace de travail d'un client en tant que membre de l'équipe.",
+  "components.staffActing.notice": "Vous agissez sur l'espace de travail <b>{workspace}</b> en tant que membre de l'équipe.",
+  "components.singleFacetFilter.searching": "Recherche…",
+  "components.singleFacetFilter.clear": "Effacer le filtre"
 }

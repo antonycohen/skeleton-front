@@ -112,6 +112,8 @@ export const readOrganizationSchema = z.object({
   domain: z.string().nullable(),
   type: organizationType.nullable(),
   status: organizationStatus.nullable(),
+  // In one user's list of workspaces (GET /users/{id}/organizations) only: that user's role in it.
+  memberRole: z.enum(['admin', 'editor', 'viewer']).nullable().optional(),
   // Every member must have two-factor authentication. Read-only here: it is switched through
   // `POST` / `DELETE /organizations/{id}/mfa-requirement`, never through PUT/PATCH.
   mfaRequired: z.boolean().nullable(),

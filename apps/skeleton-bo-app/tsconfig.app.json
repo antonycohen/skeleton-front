@@ -41,6 +41,9 @@
       "path": "../../packages/web-feature-login/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/web-feature-emails/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/web-feature-ai/tsconfig.lib.json"
     },
     {
@@ -60,6 +63,18 @@
     },
     {
       "path": "../../packages/core-config/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/web-form/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-api-models/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-api/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/web-collection/tsconfig.lib.json"
     },
     {
       "path": "../../packages/web-components/tsconfig.lib.json"

@@ -14,7 +14,6 @@
   "adminOrganizations.list.columns.status": "Status",
   "adminOrganizations.list.columns.type": "Type",
   "adminOrganizations.list.createAction": "Create workspace",
-  "adminOrganizations.list.deleteAction": "Delete Workspace",
   "adminOrganizations.list.description": "Manage all customer workspaces.",
   "adminOrganizations.list.editAction": "Edit Workspace",
   "adminOrganizations.list.searchPlaceholder": "Search workspaces...",

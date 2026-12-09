@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useGetUserById, useGetUsers } from '@skeleton/core-api';
 import { userDisplayName } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
-import { SingleFacetFilter } from './single-facet-filter';
+import { SingleFacetFilter } from '@skeleton/web-components';
 import { useDebouncedValue } from './use-debounced-value';
 
 type UserFacetFilterProps = {

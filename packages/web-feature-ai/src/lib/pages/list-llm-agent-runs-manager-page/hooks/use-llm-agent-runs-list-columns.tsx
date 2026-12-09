@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { IconBuilding, IconEye } from '@tabler/icons-react';
 import { ReadLlmAgentRun } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
-import { Button } from '@skeleton/web-components';
+import { Button, EntityRef } from '@skeleton/web-components';
 import { CollectionColumnHeader, CollectionRowActions, type CollectionColumnDef } from '@skeleton/web-collection';
 import { llmAgentRunPath as agentRunPath, LlmAgentRunStatusBadge, useLlmFormat } from '../../shared';
 
@@ -43,11 +43,7 @@ export function useLlmAgentRunsListColumns(): CollectionColumnDef<ReadLlmAgentRu
       cell: ({ row }) => {
         const { organization, organizationId } = row.original;
         if (!organizationId) return <span className="body-sm text-muted-foreground">{t('adminLlm.common.noWorkspace')}</span>;
-        return (
-          <Link to={`/workspaces/${organizationId}`} className="underline underline-offset-2">
-            {organization?.name ?? organizationId.slice(0, 8)}
-          </Link>
-        );
+        return <EntityRef kind="workspace" id={organizationId} name={organization?.name} />;
       },
       enableSorting: false,
     },
@@ -57,11 +53,7 @@ export function useLlmAgentRunsListColumns(): CollectionColumnDef<ReadLlmAgentRu
       cell: ({ row }) => {
         const { user, userId } = row.original;
         if (!userId) return <span className="text-muted-foreground">-</span>;
-        return (
-          <Link to={`/users/${userId}`} className="underline underline-offset-2">
-            {formatLlmUser(user) ?? userId.slice(0, 8)}
-          </Link>
-        );
+        return <EntityRef kind="user" id={userId} name={formatLlmUser(user)} />;
       },
       enableSorting: false,
     },

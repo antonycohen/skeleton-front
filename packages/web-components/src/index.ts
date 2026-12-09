@@ -83,6 +83,12 @@ export * from './lib/custom/clip';
 export * from './lib/custom/tree-list';
 export * from './lib/custom/info-disclosure';
 export * from './lib/custom/search-input';
+export * from './lib/custom/confirm-dialog';
+export * from './lib/custom/copy-text';
+export * from './lib/custom/entity-ref';
+export * from './lib/custom/staff-acting';
+export * from './lib/custom/copy-customer-app-link';
 
 export * from './lib/shadcn-io/color-picker';
-
+export * from './lib/custom/detail-row';
+export * from './lib/custom/single-facet-filter';

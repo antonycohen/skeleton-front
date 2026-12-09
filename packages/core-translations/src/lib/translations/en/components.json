@@ -101,5 +101,22 @@
   "components.teamSwitcher.empty": "No workspaces found",
   "components.teamSwitcher.manage": "Manage workspaces",
   "components.teamSwitcher.create": "Create a new workspace",
-  "components.teamSwitcher.truncated": "Showing {count} of {total} workspaces"
+  "components.teamSwitcher.truncated": "Showing {count} of {total} workspaces",
+  "components.copyText.failed": "Could not copy: the browser refused access to the clipboard.",
+  "components.customerAppLink.copy": "Copy customer app link",
+  "components.customerAppLink.copied": "Customer app link copied",
+  "components.customerAppLink.tooltip": "The address of this screen in the customer app, to send to the customer. You can open it only if you are a member of the workspace.",
+  "components.entityRef.kind.workspace": "Workspace",
+  "components.entityRef.kind.user": "User",
+  "components.entityRef.kind.llmRun": "LLM run",
+  "components.entityRef.kind.agentRun": "Agent run",
+  "components.entityRef.kind.job": "Job",
+  "components.entityRef.copyId": "{kind}: copy the full id",
+  "components.entityRef.copyFullId": "Copy the full id",
+  "components.entityRef.copied": "{kind} id copied",
+  "components.staffActing.title": "{action} for <em>{workspace}</em>?",
+  "components.staffActing.description": "You are acting on a customer's workspace as staff.",
+  "components.staffActing.notice": "You are acting on <b>{workspace}</b>’s workspace as staff.",
+  "components.singleFacetFilter.searching": "Searching…",
+  "components.singleFacetFilter.clear": "Clear filter"
 }
