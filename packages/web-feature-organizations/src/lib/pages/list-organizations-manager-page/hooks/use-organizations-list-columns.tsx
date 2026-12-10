@@ -10,10 +10,9 @@ import {
   CollectionRowActions,
   type CollectionColumnDef,
 } from '@skeleton/web-collection';
-import { ensureUrlProtocol } from '@skeleton/core-utils';
+import { ensureUrlProtocol, formatDate } from '@skeleton/core-utils';
 import { Link } from 'react-router-dom';
-import { IconEdit, IconTrash } from '@tabler/icons-react';
-import { format } from 'date-fns';
+import { IconEdit } from '@tabler/icons-react';
 import { useTranslation } from '@skeleton/core-translations';
 
 const TYPE_LABEL_KEYS: Record<string, string> = {
@@ -22,7 +21,7 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
 };
 
 export function useOrganizationsListColumns(): CollectionColumnDef<ReadOrganization>[] {
-  const { t } = useTranslation();
+  const { t, intl } = useTranslation();
   return [
     {
       accessorKey: 'name',
@@ -121,7 +120,7 @@ export function useOrganizationsListColumns(): CollectionColumnDef<ReadOrganizat
       ),
       cell: ({ row }) => {
         const value = row.getValue('createdAt') as string | null;
-        return <div>{value ? format(new Date(value), 'dd/MM/yyyy') : '-'}</div>;
+        return <div>{formatDate(value, { locale: intl.locale })}</div>;
       },
     },
     {
@@ -133,13 +132,6 @@ export function useOrganizationsListColumns(): CollectionColumnDef<ReadOrganizat
             {
               label: t('adminOrganizations.list.editAction'),
               icon: IconEdit,
-              linkTo: (org: ReadOrganization) => `/workspaces/${org.id}`,
-            },
-            {
-              label: t('adminOrganizations.list.deleteAction'),
-              icon: IconTrash,
-              group: 'danger',
-              variant: 'destructive',
               linkTo: (org: ReadOrganization) => `/workspaces/${org.id}`,
             },
           ]}

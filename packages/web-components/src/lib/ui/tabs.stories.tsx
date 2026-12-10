@@ -43,3 +43,22 @@ export const Vertical: Story = {
     </Tabs>
   ),
 };
+
+/**
+ * `indicator="sliding"`: one surface slides (and resizes) to the tab chosen, by click, arrow keys or a
+ * controlled value. The focus ring shows from the keyboard only, here as on every tab list.
+ */
+export const SlidingIndicator: Story = {
+  render: (args) => (
+    <Tabs {...args} className="w-96">
+      <TabsList indicator="sliding">
+        <TabsTrigger value="projects"><FileTextIcon /> Projects</TabsTrigger>
+        <TabsTrigger value="members"><UsersIcon /> Members</TabsTrigger>
+        <TabsTrigger value="analytics"><ChartLineIcon /> Analytics</TabsTrigger>
+      </TabsList>
+      <TabsContent value="projects" className="rounded-md border p-4 text-sm">5 active projects.</TabsContent>
+      <TabsContent value="members" className="rounded-md border p-4 text-sm">Camille, Hugo and Léa.</TabsContent>
+      <TabsContent value="analytics" className="rounded-md border p-4 text-sm">12,480 sessions, +38% week over week.</TabsContent>
+    </Tabs>
+  ),
+};

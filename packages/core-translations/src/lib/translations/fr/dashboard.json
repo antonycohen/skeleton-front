@@ -4,7 +4,7 @@
   "dashboard.deletionCancelled": "Suppression de l'espace de travail annulée",
   "dashboard.deletionCancelFailed": "Impossible d'annuler la suppression",
   "dashboard.deletionAlert.title": "La suppression de cet espace de travail est programmée",
-  "dashboard.deletionAlert.description": "La suppression aura lieu le {date}. Toutes les actions sont limitées à la lecture seule.",
+  "dashboard.deletionAlert.description": "Il sera supprimé le {date}. D'ici là, il reste pleinement utilisable.",
   "dashboard.deletionAlert.cancel": "Annuler la suppression",
   "dashboard.welcome.title": "Bienvenue !",
   "dashboard.welcome.titleWithName": "Bienvenue {firstName} !",

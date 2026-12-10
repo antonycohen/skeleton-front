@@ -22,6 +22,7 @@ import { InfoIcon } from 'lucide-react';
 import { useIsWorkspaceAdmin } from '../../hooks/use-is-workspace-admin';
 import { countMembersWithoutMfa } from '../../hooks/use-members-without-mfa-count';
 import { MfaRequirementModal } from '../../modals/mfa-requirement-modal';
+import { ScimAdminOnlyCard } from './components/scim-admin-only-card';
 import { SsoAdminOnlyCard } from './components/sso-admin-only-card';
 import { SsoSection } from './components/sso-section';
 import { SsoUpsellCard } from './components/sso-upsell-card';
@@ -38,7 +39,7 @@ export function EditSecurityPage() {
   const { data: organization, isLoading: isOrganizationLoading } = useGetOrganizationById(
     {
       id: organizationId ?? '',
-      fields: { id: null, name: null, mfaRequired: null, ssoAvailable: null, ssoStatus: null },
+      fields: { id: null, name: null, mfaRequired: null, ssoAvailable: null, ssoStatus: null, scimStatus: null },
     },
     { enabled: !!organizationId },
   );
@@ -182,7 +183,10 @@ export function EditSecurityPage() {
                 membersTotalCount={membersTotalCount}
               />
             ) : (
-              <SsoAdminOnlyCard status={organization?.ssoStatus ?? null} />
+              <>
+                <SsoAdminOnlyCard status={organization?.ssoStatus ?? null} />
+                <ScimAdminOnlyCard status={organization?.scimStatus ?? null} />
+              </>
             ))}
         </div>
       </LayoutContent>

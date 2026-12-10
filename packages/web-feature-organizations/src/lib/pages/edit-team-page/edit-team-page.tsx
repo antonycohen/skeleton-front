@@ -22,11 +22,12 @@ export function EditTeamPage() {
 
   const { data: organization } = useGetOrganizationById({
     id: organizationId ?? '',
-    fields: { id: null, name: null },
+    fields: { id: null, name: null, scimStatus: null },
   });
 
   const columns = useTeamMembersColumns({
     organizationId: organizationId ?? '',
+    scimEnabled: organization?.scimStatus === 'enabled',
     onChangeRole: (member) => setChangeRoleMember(member),
     onSuspendMember: (member) => setSuspendMember(member),
     onUnsuspendMember: (member) => setUnsuspendMember(member),
@@ -87,7 +88,9 @@ export function EditTeamPage() {
                     options: [
                       { value: 'INVITED', label: t('teams.statuses.invited') },
                       { value: 'ACCEPTED', label: t('teams.statuses.accepted') },
-                      { value: 'SUSPENDED', label: t('teams.statuses.suspended') },
+                      // The API filters on the stored status alone, and a member the directory
+                      // deactivated is stored as suspended: both kinds come under this option.
+                      { value: 'SUSPENDED', label: t('teams.statuses.suspendedOrDeactivated') },
                     ],
                   },
                 ],
@@ -103,6 +106,8 @@ export function EditTeamPage() {
                 status: null,
                 mfaEnabled: null,
                 ssoLinked: null,
+                scimManaged: null,
+                roleManaged: null,
                 createdAt: null,
                 user: {
                   fields: {

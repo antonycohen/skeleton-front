@@ -1,4 +1,3 @@
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ReadProductGroup,
@@ -6,7 +5,7 @@ import {
   updateProductGroupSchema,
 } from '@skeleton/core-api-models';
 import { useUpdateProductGroup } from '@skeleton/core-api';
-import { handleApiError } from '@skeleton/web-form';
+import { handleApiError, useRecordForm } from '@skeleton/web-form';
 import { toast } from 'sonner';
 import { useTranslation } from '@skeleton/core-translations';
 
@@ -14,24 +13,29 @@ export const useEditProductGroupProfileForm = (
   productGroup?: ReadProductGroup,
 ) => {
   const { t } = useTranslation();
-  const form = useForm<UpdateProductGroup>({
-    resolver: zodResolver(updateProductGroupSchema),
-    defaultValues: {
-      name: '',
-      description: '',
-      active: true,
+  // A refetch (the back office reads again on focus) keeps the fields being edited and refreshes the others.
+  const { form, markSaved } = useRecordForm<UpdateProductGroup>(
+    {
+      resolver: zodResolver(updateProductGroupSchema),
+      defaultValues: {
+        name: '',
+        description: '',
+        active: true,
+      },
     },
-    values: productGroup
-      ? {
-          name: productGroup.name ?? '',
-          description: productGroup.description ?? '',
-          active: productGroup.active ?? true,
-        }
-      : undefined,
-  });
+    {
+      id: productGroup?.id,
+      values: productGroup && {
+        name: productGroup.name ?? '',
+        description: productGroup.description ?? '',
+        active: productGroup.active ?? true,
+      },
+    },
+  );
 
   const updateProductGroup = useUpdateProductGroup({
-    onSuccess: () => {
+    onSuccess: (_saved, { id }) => {
+      markSaved(id);
       toast.success(t('adminPayment.productGroup.profile.updated'));
     },
     onError: (error) => handleApiError(error, form),

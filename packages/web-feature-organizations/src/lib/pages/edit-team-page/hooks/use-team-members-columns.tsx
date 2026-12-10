@@ -1,10 +1,11 @@
 import {OrganizationMember} from '@skeleton/core-api-models';
-import {Avatar, AvatarFallback, AvatarImage, Badge, DotStatus, type DotStatusVariant} from '@skeleton/web-components';
+import {Avatar, AvatarFallback, AvatarImage, Badge, DotStatus, Tooltip, TooltipContent, TooltipTrigger} from '@skeleton/web-components';
 import {CollectionColumnHeader, CollectionRowActions, type CollectionColumnDef} from '@skeleton/web-collection';
 import {format} from 'date-fns';
 import {IconBan, IconCircleCheck, IconKey, IconShieldCheck, IconShieldOff} from '@tabler/icons-react';
-import {Trash, UserCog} from "lucide-react";
+import {FolderSyncIcon, Trash, UserCog} from "lucide-react";
 import {useTranslation} from '@skeleton/core-translations';
+import {getMemberActionRestrictions, getMemberStatusDisplay} from '../member-directory-state';
 
 const roleVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   ADMIN: 'default',
@@ -17,18 +18,6 @@ const roleVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'ou
 const mfaVariants: Record<'on' | 'off', 'success' | 'warning'> = {
   on: 'success',
   off: 'warning',
-};
-
-const statusDots: Record<string, DotStatusVariant> = {
-  accepted: 'green',
-  invited: 'yellow',
-  suspended: 'red',
-};
-
-const statusLabelKeys: Record<string, string> = {
-  accepted: 'teams.statuses.accepted',
-  invited: 'teams.statuses.invited',
-  suspended: 'teams.statuses.suspended',
 };
 
 const roleLabelKeys: Record<string, string> = {
@@ -47,8 +36,41 @@ export function SsoLinkedCell({ member }: { member: Pick<OrganizationMember, 'ss
   );
 }
 
+export function MemberStatusCell({ member }: { member: Pick<OrganizationMember, 'status' | 'scimManaged'> }) {
+  const { tIfKey } = useTranslation();
+  const display = getMemberStatusDisplay(member);
+  if (!display) return <span>-</span>;
+  return (
+    <div className="flex items-center gap-1.5 bg-muted px-2 py-0.5 rounded-md w-fit">
+      <DotStatus variant={display.dot} />
+      <span className="label-sm">{tIfKey(display.labelKey)}</span>
+    </div>
+  );
+}
+
+export function DirectoryManagedCell({ member }: { member: Pick<OrganizationMember, 'scimManaged'> }) {
+  const { t } = useTranslation();
+  if (!member.scimManaged) return <span>-</span>;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline">
+          <FolderSyncIcon />
+          {t('teams.directory.badge')}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent>{t('teams.directory.tooltip')}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 type UseTeamMembersColumnsOptions = {
   organizationId: string;
+  /**
+   * The workspace's stored SCIM switch. Only while it is on does the directory own its members'
+   * life cycle and mapped roles; the Directory badge and status label show regardless.
+   */
+  scimEnabled?: boolean;
   onChangeRole?: (member: OrganizationMember) => void;
   onSuspendMember?: (member: OrganizationMember) => void;
   onUnsuspendMember?: (member: OrganizationMember) => void;
@@ -59,7 +81,7 @@ export function useTeamMembersColumns(
   options: UseTeamMembersColumnsOptions,
 ): CollectionColumnDef<OrganizationMember>[] {
   const { t } = useTranslation();
-  const { onChangeRole, onSuspendMember, onUnsuspendMember, onRemoveMember } = options;
+  const { scimEnabled = false, onChangeRole, onSuspendMember, onUnsuspendMember, onRemoveMember } = options;
 
   return [
     {
@@ -118,18 +140,8 @@ export function useTeamMembersColumns(
       header: ({ column }) => (
         <CollectionColumnHeader column={column} title={t('teams.status')} />
       ),
-      cell: ({ row }) => {
-        const status = row.original.status;
-        if (!status) return <span>-</span>;
-        return (
-          <div className="flex items-center gap-1.5 bg-muted px-2 py-0.5 rounded-md w-fit">
-            <DotStatus variant={statusDots[status] ?? 'neutral'} />
-            <span className="label-sm">
-              {statusLabelKeys[status] ? t(statusLabelKeys[status]) : status.toLowerCase()}
-            </span>
-          </div>
-        );
-      },
+      // A member the directory deactivated is `suspended` for the API: `scimManaged` tells them apart
+      cell: ({ row }) => <MemberStatusCell member={row.original} />,
       filterFn: 'equals',
       enableSorting: true,
     },
@@ -177,10 +189,18 @@ export function useTeamMembersColumns(
       enableSorting: false,
     },
     {
+      accessorKey: 'scimManaged',
+      header: () => <span>{t('teams.directory.column')}</span>,
+      // Filled by the API for viewers who may read the SCIM settings (null otherwise)
+      cell: ({ row }) => <DirectoryManagedCell member={row.original} />,
+      enableSorting: false,
+    },
+    {
       id: 'actions',
       header: () => <div className="text-right">{t('common.actions')}</div>,
       cell: ({ row }) => {
-        const isSuspended = row.original.status === 'suspended';
+        const restrictions = getMemberActionRestrictions(row.original, scimEnabled);
+        const reason = (key: string | null) => (key ? t(key) : null);
 
         return <div className="flex items-center justify-end gap-1">
           <CollectionRowActions
@@ -189,14 +209,16 @@ export function useTeamMembersColumns(
               {
                 label: t('teams.actions.changeRole'),
                 icon: UserCog,
+                disabledReason: reason(restrictions.changeRoleDisabledReason),
                 onClick: (member: OrganizationMember) => {
                   onChangeRole?.(member);
                 },
               },
-              isSuspended
+              restrictions.suspension === 'unsuspend'
                 ? {
                     label: t('teams.actions.restoreAccess'),
                     icon: IconCircleCheck,
+                    disabledReason: reason(restrictions.suspensionDisabledReason),
                     onClick: (member: OrganizationMember) => {
                       onUnsuspendMember?.(member);
                     },
@@ -204,6 +226,7 @@ export function useTeamMembersColumns(
                 : {
                     label: t('teams.actions.suspendAccess'),
                     icon: IconBan,
+                    disabledReason: reason(restrictions.suspensionDisabledReason),
                     onClick: (member: OrganizationMember) => {
                       onSuspendMember?.(member);
                     },
@@ -213,6 +236,7 @@ export function useTeamMembersColumns(
                 icon: Trash,
                 group: 'danger',
                 variant: 'destructive',
+                disabledReason: reason(restrictions.removeDisabledReason),
                 onClick: (member: OrganizationMember) => {
                   onRemoveMember?.(member);
                 },

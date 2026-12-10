@@ -4,6 +4,9 @@ import { organizationsHandlers } from './organizations';
 import { paymentHandlers } from './payment';
 import { aiHandlers } from './ai';
 import { jobsHandlers } from './jobs';
+import { archivesHandlers } from './archives';
+import { llmHandlers } from './llm';
+import { adminEmailsHandlers } from './admin-emails';
 import { fallbackHandlers } from './fallback';
 
 /**
@@ -17,6 +20,9 @@ export const defaultHandlers = [
   ...usersHandlers,
   ...aiHandlers,
   ...jobsHandlers,
+  ...archivesHandlers,
+  ...llmHandlers,
+  ...adminEmailsHandlers,
   ...organizationsHandlers,
   ...fallbackHandlers,
 ];

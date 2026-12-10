@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useConnectedUser, useSessionStore } from '@skeleton/core-store-session';
 import { useOAuthStore } from '@skeleton/core-store-oauth';
 import { useTranslation } from '@skeleton/core-translations';
+import { postLoginTarget } from '../shared';
 
 export const DispatcherPage = () => {
   const navigate = useNavigate();
@@ -11,8 +12,8 @@ export const DispatcherPage = () => {
   const accessToken = useOAuthStore((state) => state.accessToken);
   const sessionError = useSessionStore((state) => state.error);
 
-  console.log('dispatcherPage', connectedUser);
-  const targetUrl = localStorage.getItem("target-url") ?? "";
+  // Only a path of this app is followed: see postLoginTarget.
+  const targetUrl = postLoginTarget(localStorage.getItem("target-url"));
 
   useEffect(() => {
     if (sessionError) {
@@ -23,7 +24,6 @@ export const DispatcherPage = () => {
     }
 
     if (!connectedUser && !accessToken) {
-      console.log('DispatcherPage navigate to login');
       navigate("/login");
       return;
     }
@@ -32,10 +32,8 @@ export const DispatcherPage = () => {
       return;
     }
 
+    localStorage.removeItem("target-url");
     if (targetUrl) {
-      console.log('DispatcherPage navigate to targetUrl', targetUrl);
-
-      localStorage.removeItem("target-url");
       navigate(targetUrl);
       return;
     }

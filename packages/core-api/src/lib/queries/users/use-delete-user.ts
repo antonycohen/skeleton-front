@@ -3,19 +3,21 @@ import {
   UseMutationOptions,
   useQueryClient,
 } from '@tanstack/react-query';
+import type { UserDeletionSchedule } from '@skeleton/core-api-models';
 import { ApiError, skeletonApi } from '../../api';
 
 export type DeleteUserParams = {
   userId: string;
 };
 
-export const deleteUser = async (params: DeleteUserParams): Promise<void> => {
+/** Schedules the deletion; the account is signed out everywhere at once. Answers the date. */
+export const deleteUser = async (params: DeleteUserParams): Promise<UserDeletionSchedule> => {
   return await skeletonApi.users.deleteUser(params.userId);
 };
 
 export const useDeleteUser = (
   options?: Omit<
-    UseMutationOptions<void, ApiError, DeleteUserParams>,
+    UseMutationOptions<UserDeletionSchedule, ApiError, DeleteUserParams>,
     'mutationFn'
   >,
 ) => {

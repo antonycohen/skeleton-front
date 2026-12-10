@@ -1,7 +1,8 @@
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tooltip, TooltipContent, TooltipTrigger } from "@skeleton/web-components";
+import { Button, Input, Tooltip, TooltipContent, TooltipTrigger } from "@skeleton/web-components";
 import { useInviteOrganizationMemberForm } from "../hooks/use-invite-organization-member-form";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "@skeleton/core-translations";
+import { MemberRoleSelect } from "./member-role-select";
 
 export const InviteFormSection = ({ organizationId }: {
   organizationId: string;
@@ -42,16 +43,7 @@ export const InviteFormSection = ({ organizationId }: {
               control={form.control}
               name="role"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue placeholder={t("teams.role")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="viewer">{t("teams.roles.viewer")}</SelectItem>
-                    <SelectItem value="editor">{t("teams.roles.editor")}</SelectItem>
-                    <SelectItem value="admin">{t("teams.roles.admin")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <MemberRoleSelect value={field.value} onValueChange={field.onChange} />
               )}
             />
             <Button

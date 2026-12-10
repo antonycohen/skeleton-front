@@ -35,9 +35,12 @@ export function useCollectionQuery<T, Q = undefined>({
       filters[textFilter.queryParamName] = globalFilter;
     }
     filtersConfiguration?.facetedFilters?.forEach((facetedFilter) => {
-      filters[facetedFilter.queryParamName] = columnFilters.find(
+      const value = columnFilters.find(
         (columnFilter) => columnFilter.id === facetedFilter.columnId,
       )?.value;
+      // A single-choice facet sends its value, not a one-item list.
+      filters[facetedFilter.queryParamName] =
+        facetedFilter.single && Array.isArray(value) ? value[0] : value;
     });
     return filters;
   }, [

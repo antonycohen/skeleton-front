@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, type MouseEvent} from 'react';
+import {useEffect, useMemo, useRef, useState, type MouseEvent} from 'react';
 import {ColumnVisibilityState, flexRender, RowData, SortingState} from '@tanstack/react-table';
 import {UseQueryOptions, UseQueryResult} from '@tanstack/react-query';
 import {CircleIcon} from 'lucide-react';
@@ -6,6 +6,8 @@ import {CircleIcon} from 'lucide-react';
 import {Button, Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,} from '@skeleton/web-components';
 import {cn} from '@skeleton/core-utils';
 import {useTranslation} from '@skeleton/core-translations';
+import {useNavigate} from 'react-router-dom';
+import {useCollectionDefaults} from './collection-defaults';
 import {CollectionToolbar, CollectionToolbarProps,} from './collection-toolbar';
 import {CollectionPagination} from './collection-pagination';
 import {ApiCollectionResponse, ApiError, FieldQuery, GetCollectionQueryParams,} from '@skeleton/core-api';
@@ -14,6 +16,7 @@ import {useCollectionQuery} from './hooks/use-collection-query';
 import {useCollectionTable} from './hooks/use-collection-table';
 import {useCollectionSelection} from './hooks/use-collection-selection';
 import {CollectionColumnDef, CollectionRow} from './collection-features';
+import {ColumnResizeHandle, columnWidthStyle, useColumnWidths} from './collection-column-resize';
 
 export type UseQueryTable<T, Q> = (
   params: GetCollectionQueryParams<T, Q>,
@@ -25,7 +28,7 @@ export type UseQueryTable<T, Q> = (
 
 interface BaseCollectionProps<T extends RowData, S> {
   columns: CollectionColumnDef<T>[];
-  filtersConfiguration?: Omit<CollectionToolbarProps<T>, 'table' | 'showColumnSelector' | 'actions'>;
+  filtersConfiguration?: Omit<CollectionToolbarProps<T>, 'table' | 'showColumnSelector' | 'actions' | 'searchResetKey'>;
   toolbarActions?: React.ReactNode;
   useLocationAsState?: boolean;
   useQueryFn: UseQueryTable<T, S>;
@@ -34,6 +37,11 @@ interface BaseCollectionProps<T extends RowData, S> {
   showColumnSelector?: boolean;
   emptyState?: React.ReactNode;
   onRowClick?: (row: T) => void;
+  /**
+   * The page a row opens: a click on the row (not on a link or control in it) goes there, Ctrl/Cmd or
+   * the middle button open it in a new tab. Undefined for a row with nothing to open.
+   */
+  rowHref?: (row: T) => string | undefined;
   canBeSelected?: boolean;
   refetchInterval?: UseQueryOptions<ApiCollectionResponse<T>, ApiError>['refetchInterval'];
   defaultSorting?: SortingState;
@@ -71,6 +79,7 @@ export function Collection<T extends RowData, Q = undefined>({
   showColumnSelector = false,
   emptyState,
   onRowClick,
+  rowHref,
   canBeSelected = false,
   singleSelection = false,
   selection,
@@ -83,11 +92,20 @@ export function Collection<T extends RowData, Q = undefined>({
   defaultPageSize,
   onPageSizeChange,
 }: Props<T, Q>) {
+  const columnWidths = useColumnWidths();
   const { t } = useTranslation();
   const selectAllLabel = t('collection.selection.selectAll');
   const selectRowLabel = t('collection.selection.selectRow');
   const unknownErrorLabel = t('collection.error.unknown');
-  const state = useCollectionState({ useLocationAsState, defaultSorting, defaultColumnVisibility, defaultPageSize, pageSizeOptions });
+  const defaults = useCollectionDefaults();
+  const navigate = useNavigate();
+  const state = useCollectionState({
+    useLocationAsState,
+    defaultSorting,
+    defaultColumnVisibility,
+    defaultPageSize: defaultPageSize ?? defaults.pageSize,
+    pageSizeOptions: pageSizeOptions ?? defaults.pageSizeOptions,
+  });
   const pageSize = state.pagination.pageSize;
   // Told when the page size changes, not when the caller hands a new callback (an inline one would
   // otherwise be called on every render).
@@ -172,7 +190,7 @@ export function Collection<T extends RowData, Q = undefined>({
     rowSelection: state.rowSelection,
   });
 
-  const isClickable = onRowClick || canBeSelected;
+  const isClickable = onRowClick || rowHref || canBeSelected;
 
   // Empty, two ways: nothing in the list yet — only its empty state, no columns, no search or filters
   // (nothing to look through), as Linear's lists; or nothing matching the search or filters — the
@@ -181,13 +199,23 @@ export function Collection<T extends RowData, Q = undefined>({
   // A failed read is neither: it says so in the table.
   const isEmpty = !isPending && !error && items.length === 0;
   const isFirstUse = isEmpty && !isFiltered;
+  // Tells the search field to drop a text still waiting: the filter it sends may already be ''
+  const [clearCount, setClearCount] = useState(0);
   const clearFilters = () => {
     table.setGlobalFilter('');
     table.resetColumnFilters();
+    setClearCount((count) => count + 1);
   };
 
   const handleRowClick = (row: CollectionRow<T>, event: MouseEvent<HTMLTableRowElement>) => {
-    if (canBeSelected) {
+    const href = rowHref?.(row.original);
+    // For a new tab: opens it, and neither selects the row nor acts in this one.
+    const inNewTab = !!href && (event.ctrlKey || event.metaKey || event.button === 1);
+    if (event.button === 1 && !href) return;
+    // The end of a drag over the row's text (to copy it) is a click too: it opens nothing.
+    const selection = window.getSelection();
+    if (href && !inNewTab && selection?.toString() && event.currentTarget.contains(selection.anchorNode)) return;
+    if (canBeSelected && !inNewTab) {
       handleRowSelect(row);
     }
     // A link or control inside the row (the name's link, an actions menu) handles its own click, and
@@ -196,7 +224,12 @@ export function Collection<T extends RowData, Q = undefined>({
     if (!event.currentTarget.contains(target) || target.closest('a, button, input, [role="menuitem"]')) {
       return;
     }
+    if (inNewTab) {
+      window.open(href, '_blank', 'noopener');
+      return;
+    }
     onRowClick?.(row.original);
+    if (href) navigate(href);
   };
 
   const hasToolbar =
@@ -217,6 +250,7 @@ export function Collection<T extends RowData, Q = undefined>({
           {...filtersConfiguration}
           actions={toolbarActions}
           controls={!isFirstUse}
+          searchResetKey={clearCount}
         />
       )}
       {error && items.length > 0 && (
@@ -234,11 +268,14 @@ export function Collection<T extends RowData, Q = undefined>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  const resizable = header.column.columnDef.meta?.resizable;
+                  const width = resizable ? (columnWidths.widths[header.column.id] ?? resizable.defaultWidth) : undefined;
                   return (
                     <TableHead
                       key={header.id}
                       colSpan={header.colSpan}
                       className={header.column.columnDef.meta?.className ?? ''}
+                      style={width === undefined ? undefined : columnWidthStyle(width)}
                     >
                       {header.isPlaceholder
                         ? null
@@ -246,6 +283,14 @@ export function Collection<T extends RowData, Q = undefined>({
                             header.column.columnDef.header,
                             header.getContext(),
                           )}
+                      {resizable && width !== undefined && !header.isPlaceholder && (
+                        <ColumnResizeHandle
+                          label={header.column.columnDef.meta?.label ?? header.column.id}
+                          width={width}
+                          minWidth={resizable.minWidth ?? 80}
+                          onWidthChange={(next) => columnWidths.setWidth(header.column.id, next)}
+                        />
+                      )}
                     </TableHead>
                   );
                 })}
@@ -259,19 +304,25 @@ export function Collection<T extends RowData, Q = undefined>({
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={(event) => handleRowClick(row, event)}
+                  onAuxClick={rowHref && ((event) => event.button === 1 && handleRowClick(row, event))}
                   className={isClickable ? 'cursor-pointer' : ''}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.columnDef.meta?.className ?? ''}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const resizable = cell.column.columnDef.meta?.resizable;
+                    const width = resizable ? (columnWidths.widths[cell.column.id] ?? resizable.defaultWidth) : undefined;
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={cell.column.columnDef.meta?.className ?? ''}
+                        style={width === undefined ? undefined : columnWidthStyle(width)}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : error ? (
@@ -300,7 +351,7 @@ export function Collection<T extends RowData, Q = undefined>({
           </TableBody>
         </Table>}
       </div>
-      {!isFirstUse && <CollectionPagination table={table} canBeSelected={canBeSelected} pageSizeOptions={pageSizeOptions} />}
+      {!isFirstUse && <CollectionPagination table={table} canBeSelected={canBeSelected} pageSizeOptions={pageSizeOptions ?? defaults.pageSizeOptions} />}
     </div>
   );
 }

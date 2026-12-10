@@ -73,3 +73,13 @@ export const SecurityMfaRequired: Story = {
 export const SecurityMfaRequiredEnabled: Story = {
   parameters: { screen: security, msw: [mock.body('/users/:userId/mfa', mfaStatuses.requiredEnabled)] },
 };
+
+/** "Sign out of all devices" asks first: every session ends, this browser's included. */
+export const SecuritySignOutEverywhere: Story = {
+  parameters: { screen: security },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Sign out of all devices' }));
+    const dialog = await within(document.body).findByRole('dialog');
+    await expect(within(dialog).getByRole('button', { name: 'Sign out everywhere' })).toBeInTheDocument();
+  },
+};

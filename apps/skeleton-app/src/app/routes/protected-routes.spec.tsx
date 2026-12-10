@@ -7,11 +7,13 @@ import {ProtectedRoutes} from './protected-routes';
 
 const userOrganizations = vi.fn();
 const organizationById = vi.fn();
+const appConfiguration = vi.fn();
 
 vi.mock('@skeleton/core-api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@skeleton/core-api')>()),
   useGetUserOrganizations: () => userOrganizations(),
   useGetOrganizationById: (params: {id: string}) => organizationById(params),
+  useGetAppConfiguration: (params: {workspaceId: string | null}) => appConfiguration(params),
 }));
 
 vi.mock('@skeleton/core-store-session', () => ({
@@ -20,6 +22,10 @@ vi.mock('@skeleton/core-store-session', () => ({
 
 vi.mock('@skeleton/web-layout', () => ({
   JobAlertProvider: ({children}: PropsWithChildren) => <>{children}</>,
+}));
+
+vi.mock('@skeleton/web-feature-users', () => ({
+  DeletionCancelledNotice: () => null,
 }));
 
 vi.mock('./workspace-routes', () => ({
@@ -46,6 +52,7 @@ const renderAt = (path: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   organizationById.mockReturnValue({data: {id: 'ws-a', name: 'A'}, isFetched: true, error: null});
+  appConfiguration.mockReturnValue({data: undefined, isLoading: false, isFetched: true});
 });
 
 describe('ProtectedRoutes', () => {
@@ -64,6 +71,25 @@ describe('ProtectedRoutes', () => {
     renderAt('/w/ws-a/settings/teams');
 
     expect(screen.getByText('workspace pages')).toBeTruthy();
+  });
+
+  it('reads the feature flags in the workspace of the URL, and waits for them', () => {
+    userOrganizations.mockReturnValue(workspaces('ws-a', 'ws-b'));
+    appConfiguration.mockReturnValue({data: undefined, isLoading: true, isFetched: false});
+
+    renderAt('/w/ws-b/settings/teams');
+
+    expect(appConfiguration).toHaveBeenCalledWith({workspaceId: 'ws-b'});
+    expect(screen.queryByText('workspace pages')).toBeNull();
+  });
+
+  it('asks for the feature flags without waiting for the workspace', () => {
+    userOrganizations.mockReturnValue(workspaces('ws-a'));
+    organizationById.mockReturnValue({data: undefined, isFetched: false, error: null});
+
+    renderAt('/w/ws-a/settings/teams');
+
+    expect(appConfiguration).toHaveBeenCalledWith({workspaceId: 'ws-a'});
   });
 
   it.each([403, 404])('sends a person refused a workspace (%s) to another one they still have', (httpCode) => {

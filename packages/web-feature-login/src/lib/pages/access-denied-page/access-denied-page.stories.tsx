@@ -44,3 +44,8 @@ export const SessionUnavailable: Story = { parameters: { screen: at('?error=sess
 export const MfaEnrolmentRequired: Story = {
   parameters: { screen: at('?error=access_denied&error_description=mfa_enrolment_required') },
 };
+
+/** The account is barred from signing in (deactivated by a workspace's directory): final, said in words. */
+export const AccountDeactivated: Story = {
+  parameters: { screen: at('?error=access_denied&error_description=account_deactivated') },
+};

@@ -9,6 +9,7 @@ import {
   type User,
 } from '@skeleton/core-api-models';
 import { daysAgo, daysFromNow, make, uuid } from './make';
+import { organizationTerms } from './terms';
 
 export const WORKSPACE_ID = uuid(1, '0a000000');
 export const OTHER_WORKSPACE_ID = uuid(2, '0a000000');
@@ -59,6 +60,8 @@ export const workspace: ReadOrganization = make(readOrganizationSchema, {
   updatedAt: daysAgo(2),
   statistics: { activeMembersCount: 6 },
   activeQuotas: [quota('ai_messages', 'AI messages', 500, 120), quota('seats', 'Seats', 10, 6)],
+  // Accepted: no story is stopped by the terms prompt unless it asks for it (`organizationTermsHandler`).
+  terms: organizationTerms.accepted,
   subscription: {
     id: 'sub_storybook',
     status: 'active',

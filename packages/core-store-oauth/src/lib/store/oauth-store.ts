@@ -1,7 +1,7 @@
 import { create } from 'zustand/react';
 import { persist } from 'zustand/middleware';
 import { createCookieStorage } from '../utils/cookie-storage';
-import { OAuthActions, OAuthState } from '../../types';
+import { AUTH_SESSION_DROPPED_EVENT, AuthSessionDropped, OAuthActions, OAuthState } from '../../types';
 import { registerStoreSynchronizer } from '../utils/store-synchronizer';
 import { isTokenForThisApp } from '../utils/access-token';
 
@@ -29,13 +29,21 @@ const defaultInitialState: OAuthState = {
 
 export const useOAuthStore = create<OAuthState & OAuthActions>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...defaultInitialState,
       // No audience check here: setAuth only ever receives tokens this app's own client just
       // obtained. The gate sits where a foreign token can come in — rehydration (`merge` below)
       // and the cross-tab synchronizer.
       setAuth: (authResponse) => set(authResponse),
-      reset: () => set(defaultInitialState),
+      reset: (reason) => {
+        const hadToken = !!get().accessToken;
+        set(defaultInitialState);
+        if (reason && hadToken && typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent<AuthSessionDropped>(AUTH_SESSION_DROPPED_EVENT, { detail: { reason } }),
+          );
+        }
+      },
     }),
     {
       name: AUTH_STORAGE_KEY,

@@ -1,6 +1,7 @@
-import {CreateOrganization, Organization, OrganizationMember, UpdateOrganization} from '@skeleton/core-api-models';
+import {AcceptOrganizationTerms, CreateOrganization, Organization, OrganizationMember, UpdateOrganization, UpdateOrganizationTermsExemption} from '@skeleton/core-api-models';
 import {ApiClient} from '../api-client/api-client';
-import {ApiCollectionResponse, GetCollectionQueryParams, GetQueryByIdParams,} from '../types';
+import {ApiCollectionResponse, FieldQuery, GetCollectionQueryParams, GetQueryByIdParams,} from '../types';
+import {serializeFieldsQuery} from '../utils/serialize-fields-query';
 import {GetUserOrganizationsParams} from "../queries/organizations/use-get-user-organizations";
 
 export class OrganizationsEndpoint {
@@ -121,6 +122,67 @@ export class OrganizationsEndpoint {
   async withdrawSsoAvailability(organizationId: string): Promise<Organization> {
     return this.client.delete<Organization>(
       `/api/v1/organizations/${organizationId}/sso-availability`,
+    );
+  }
+
+  /**
+   * Opts the workspace out of LLM learning: its LLM runs are still recorded, but no longer
+   * used to improve prompts — retroactively. Back office only (super-admin alias). Answers the
+   * organization with the given `fields`.
+   */
+  async optOutOfLlmLearning(
+    organizationId: string,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.post<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/llm-learning-opt-out`,
+      undefined,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
+    );
+  }
+
+  /** Opts it back in, retroactively too: its past runs may be used to learn again. */
+  async optBackIntoLlmLearning(
+    organizationId: string,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.delete<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/llm-learning-opt-out`,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
+    );
+  }
+
+  /**
+   * Accepts, for the workspace, the versions of the terms the member was shown (`terms.documents`).
+   * Accepted members only (403 otherwise, back-office staff included); 409 when the versions are no
+   * longer the current ones. Answers the organization with the given `fields`.
+   */
+  async acceptTerms(
+    organizationId: string,
+    data: AcceptOrganizationTerms,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.post<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/terms-acceptance`,
+      data,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
+    );
+  }
+
+  /**
+   * Sets or clears the workspace's exemption from the terms prompt (its contract is signed
+   * separately). Back office only: the permission is held through the super-admin alias. Records who
+   * and when, with the optional reason. Answers the organization with the given `fields`.
+   */
+  async updateTermsExemption(
+    organizationId: string,
+    data: UpdateOrganizationTermsExemption,
+    fields?: FieldQuery<Organization>,
+  ): Promise<Organization> {
+    return this.client.put<Organization>(
+      `/api/v1/organizations/${encodeURIComponent(organizationId)}/terms-exemption`,
+      data,
+      fields ? { params: { fields: serializeFieldsQuery(fields) } } : undefined,
     );
   }
 }

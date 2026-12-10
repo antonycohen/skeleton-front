@@ -6,12 +6,14 @@ import {cn} from "@skeleton/core-utils";
  * - `page`: every main page (dashboard, lists, a detail page) — fluid between 32px gutters,
  *   1440px at most, centered, so the content never jumps from one page to the next.
  * - `narrow`: settings and forms, a section of their own — 720px at most, centered.
+ * - `full`: wide lists that need every column (the back office's), the whole width between the gutters.
  */
-export type LayoutContentWidth = 'page' | 'narrow';
+export type LayoutContentWidth = 'page' | 'narrow' | 'full';
 
 const widths: Record<LayoutContentWidth, string> = {
   page: 'max-w-8xl',
   narrow: 'max-w-[720px]',
+  full: 'max-w-none',
 };
 
 /**

@@ -4,7 +4,7 @@ import { ArrowRightIcon, PlusIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { Button } from './button';
 
 const VARIANTS = ['default', 'accent', 'destructive', 'outline', 'secondary', 'ghost', 'link'] as const;
-const SIZES = ['sm', 'default', 'lg', 'icon'] as const;
+const SIZES = ['sm', 'default', 'lg', 'xl', 'icon'] as const;
 
 const meta = {
   title: 'Components/UI/Button',

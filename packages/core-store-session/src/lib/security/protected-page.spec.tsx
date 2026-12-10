@@ -50,6 +50,13 @@ describe('ProtectedPage', () => {
     expect(localStorage.getItem('target-url')).toBe('/w/42/settings?tab=pages');
   });
 
+  it('remembers the hash of a link opening a dialog', async () => {
+    renderAt('/w/acme/dashboard?reason=quota#paywall-pro');
+
+    await waitFor(() => expect(screen.getByText('login page')).toBeTruthy());
+    expect(localStorage.getItem('target-url')).toBe('/w/acme/dashboard?reason=quota#paywall-pro');
+  });
+
   it('renders the protected outlet with a token', () => {
     oauthState.accessToken = 'token';
 

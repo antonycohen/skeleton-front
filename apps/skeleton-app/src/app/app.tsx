@@ -12,8 +12,11 @@ import {ThemeProvider} from 'next-themes';
 import {PostHogErrorBoundary, PostHogProvider} from '@posthog/react'
 import type {CaptureResult} from 'posthog-js'
 import {Button, ErrorPlaceholder, Toaster} from "@skeleton/web-components";
-import {useStaticAssetsUrl} from "@skeleton/core-utils";
+import {maskExceptionEvent, useStaticAssetsUrl} from "@skeleton/core-utils";
 import {ConfigProvider} from "@skeleton/core-config";
+import {useReportSessionDrops} from './hooks/use-report-session-drops';
+import {usePostHogIdentity} from './hooks/use-posthog-identity';
+import {useForwardAppEvents} from './hooks/use-forward-app-events';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +49,16 @@ const scrubSensitiveQueryParams = (value: string): string => {
 const options = {
   api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
   defaults: '2026-01-30',
-  before_send: (event: CaptureResult | null) => {
+  // Unhandled errors and rejected promises, whatever the PostHog project's setting; the render errors
+  // reach PostHog through PostHogErrorBoundary. Console errors stay out: too noisy.
+  capture_exceptions: {
+    capture_unhandled_errors: true,
+    capture_unhandled_rejections: true,
+    capture_console_errors: false,
+  },
+  before_send: (captured: CaptureResult | null) => {
+    // An error leaves masked of personal data (emails, phones, IPs, tokens, keys, secrets, URL query values)
+    const event = maskExceptionEvent(captured);
     if (!event?.properties) return event;
     URL_PROPERTIES.forEach((prop) => {
       const value = event.properties[prop];
@@ -85,6 +97,17 @@ const YourFallbackComponent = ({error}: { error: unknown }) => {
 
 const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
 
+/**
+ * Inside the PostHog provider, which the hooks read: who the events belong to (user, workspace), the
+ * sessions the app drops, and the events the packages announce.
+ */
+const PostHogSession = () => {
+  usePostHogIdentity();
+  useReportSessionDrops();
+  useForwardAppEvents();
+  return null;
+};
+
 /** Analytics are optional: without a PostHog key the app runs without them. */
 const AnalyticsProvider = ({children}: {children: ReactNode}) => {
   if (!POSTHOG_KEY) {
@@ -92,6 +115,7 @@ const AnalyticsProvider = ({children}: {children: ReactNode}) => {
   }
   return (
     <PostHogProvider apiKey={POSTHOG_KEY} options={options}>
+      <PostHogSession/>
       {children}
     </PostHogProvider>
   );
@@ -108,7 +132,11 @@ export function App() {
           fallback={YourFallbackComponent}
         >
           <QueryClientProvider client={queryClient}>
-            <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left"/>
+            {/* Development builds only (the package renders nothing in production); `VITE_QUERY_DEVTOOLS=false`
+                in apps/skeleton-app/.env.local hides its button. */}
+            {import.meta.env.VITE_QUERY_DEVTOOLS !== 'false' && (
+              <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left"/>
+            )}
             <Toaster/>
             <BrowserRouter>
               <TranslationProvider>

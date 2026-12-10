@@ -9,7 +9,8 @@ import {
   UpdateLocalizationPreferences,
   UpdateNotificationsPreferences,
   UpdateUserInfo,
-  User
+  User,
+  UserDeletionSchedule
 } from '@skeleton/core-api-models';
 import {ApiClient} from '../api-client/api-client';
 import {ApiCollectionResponse, GetCollectionQueryParams, GetQueryByIdParams} from '../types';
@@ -19,10 +20,7 @@ export class UsersEndpoint {
   constructor(private client: ApiClient) {}
 
   async getUser(params: GetQueryByIdParams<User>): Promise<User> {
-    const response = this.client.getById<User>(`/api/v1/users/${params.id}`, params.fields);
-
-    console.log(response);
-    return response;
+    return this.client.getById<User>(`/api/v1/users/${params.id}`, params.fields);
   }
 
   async getUsers(params: GetCollectionQueryParams<User>): Promise<ApiCollectionResponse<User>> {
@@ -46,8 +44,17 @@ export class UsersEndpoint {
     return this.client.post<void>(`/api/v1/users/${userId}/change-password-request`, body);
   }
 
-  async deleteUser(userId: string): Promise<void> {
-    return this.client.delete<void>(`/api/v1/users/${userId}`);
+  /**
+   * Schedules the deletion of the account and signs it out everywhere (this token included). Answers
+   * the date: signing in again before it cancels the deletion.
+   */
+  async deleteUser(userId: string): Promise<UserDeletionSchedule> {
+    return this.client.delete<UserDeletionSchedule>(`/api/v1/users/${userId}`);
+  }
+
+  /** The app told the user their sign-in cancelled the deletion of their account: not told again. 204. */
+  async acknowledgeDeletionCancellation(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/deletion-cancellation`);
   }
 
   // --- Two-factor authentication (TOTP). Self-service: the token must belong to userId (resetMfa excepted). ---
@@ -80,5 +87,28 @@ export class UsersEndpoint {
    */
   async resetMfa(userId: string): Promise<void> {
     return this.client.post<void>(`/api/v1/users/${userId}/mfa/reset`);
+  }
+
+  // --- A user's own sign-ins. The API refuses any user id but the token's own subject. ---
+
+  /**
+   * Ends the sign-in this token belongs to: its access and refresh tokens stop working at once, the
+   * other devices are untouched. 204, also when there is nothing to end.
+   */
+  async endCurrentSession(userId: string, config?: { timeout?: number }): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sessions/current`, config);
+  }
+
+  /** Signs the user out of every device, this one included. 204. */
+  async endAllSessions(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sessions`);
+  }
+
+  /**
+   * Back office only (super admin): lifts the account-wide sign-in block a workspace's directory set
+   * (SCIM). 204, idempotent.
+   */
+  async liftSignInBlock(userId: string): Promise<void> {
+    return this.client.delete<void>(`/api/v1/users/${userId}/sign-in-block`);
   }
 }

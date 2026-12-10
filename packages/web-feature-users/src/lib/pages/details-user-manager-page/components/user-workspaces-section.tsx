@@ -1,28 +1,57 @@
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { format, isValid } from 'date-fns';
-import { useGetUserOrganizations } from '@skeleton/core-api';
+import { type ApiCollectionResponse, useGetUserOrganizations } from '@skeleton/core-api';
 import type { Organization } from '@skeleton/core-api-models';
 import { Badge, BadgeStatus } from '@skeleton/web-components';
 import {
   Collection,
   CollectionColumnHeader,
   type CollectionColumnDef,
+  type UseQueryTable,
 } from '@skeleton/web-collection';
 import { useTranslation } from '@skeleton/core-translations';
+import { formatDate } from '@skeleton/core-utils';
 
-/** A date as the back office lists show it, or a dash when there is none or it cannot be read. */
-function formatDay(value: string | null | undefined): string {
-  if (!value) return '-';
-  const date = new Date(value);
-  return isValid(date) ? format(date, 'dd/MM/yyyy') : '-';
-}
+/** Translation keys of the user's role in a workspace. */
+const ROLE_LABEL_KEYS = {
+  admin: 'teams.roles.admin',
+  editor: 'teams.roles.editor',
+  viewer: 'teams.roles.viewer',
+} as const;
+
+/**
+ * The user's workspaces, each with their role in it. The role (member_role) is read in a query of its
+ * own over the same page, sort and search: an API without the field answers 400, and that must not
+ * take the workspace list down with it (the role column then shows a dash).
+ */
+const useUserWorkspacesWithRole: UseQueryTable<Organization, { userId: string }> = (
+  params,
+  options,
+) => {
+  const { data: roles } = useGetUserOrganizations(
+    { ...params, fields: { id: null, memberRole: null } },
+    { retry: false },
+  );
+  const select = useCallback(
+    (response: ApiCollectionResponse<Organization>): ApiCollectionResponse<Organization> => {
+      if (!roles) return response;
+      const roleById = new Map(roles.data.map((row) => [row.id, row.memberRole ?? null]));
+      return {
+        ...response,
+        data: response.data.map((row) => ({ ...row, memberRole: roleById.get(row.id) ?? null })),
+      };
+    },
+    [roles],
+  );
+  return useGetUserOrganizations(params, { ...options, select });
+};
 
 /**
  * The workspaces a user is an accepted member of, each linking to its back office page, where its
- * quotas are edited. The user's role in each is not shown: the list endpoint does not carry it.
+ * quotas are edited, with the user's role in each.
  */
 function useUserWorkspacesColumns(): CollectionColumnDef<Organization>[] {
-  const { t } = useTranslation();
+  const { t, intl } = useTranslation();
 
   return [
     {
@@ -45,6 +74,20 @@ function useUserWorkspacesColumns(): CollectionColumnDef<Organization>[] {
           </Link>
         );
       },
+    },
+    {
+      // The user's role in it (member_role: read from their memberships, this list only).
+      id: 'memberRole',
+      header: () => <span>{t('adminUsers.detail.workspaces.columns.role')}</span>,
+      cell: ({ row }) => {
+        const role = row.original.memberRole;
+        return role ? (
+          <span className="body">{t(ROLE_LABEL_KEYS[role])}</span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        );
+      },
+      enableSorting: false,
     },
     {
       id: 'type',
@@ -101,7 +144,7 @@ function useUserWorkspacesColumns(): CollectionColumnDef<Organization>[] {
         />
       ),
       cell: ({ row }) => (
-        <span className="body">{formatDay(row.original.createdAt)}</span>
+        <span className="body">{formatDate(row.original.createdAt, { locale: intl.locale })}</span>
       ),
     },
   ];
@@ -126,7 +169,8 @@ export function UserWorkspacesSection({ userId }: { userId: string }) {
       </div>
       <Collection
         columns={columns}
-        useQueryFn={useGetUserOrganizations}
+        rowHref={(row) => (row.id ? `/workspaces/${row.id}` : undefined)}
+        useQueryFn={useUserWorkspacesWithRole}
         staticParams={{ userId }}
         defaultSorting={[{ id: 'name', desc: false }]}
         filtersConfiguration={{

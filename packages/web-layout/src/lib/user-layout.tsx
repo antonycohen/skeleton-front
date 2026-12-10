@@ -35,6 +35,10 @@ type LayoutProps = {
   navUserItems?: NavItem[]
   backLink?: string;
   headerAction?: ReactNode;
+  /** The header's content without a workspace switcher (the back office: its name and environment). */
+  sidebarHeader?: ReactNode;
+  /** Under the header, above the navigation (the back office's search field). None in the customer app. */
+  sidebarSearch?: ReactNode;
   version?: string;
   /** Rendered full-width above the page content (e.g. past-due invoice warning). */
   banner?: ReactNode;
@@ -67,6 +71,8 @@ function UserLayoutShell(props: LayoutProps) {
     navUserItems = [],
     backLink,
     headerAction,
+    sidebarHeader,
+    sidebarSearch,
     version,
     banner,
   } = props;
@@ -95,7 +101,7 @@ function UserLayoutShell(props: LayoutProps) {
             )}
             <div className="flex h-13 items-center">
               <div data-sidebar-dim className="flex min-w-0 flex-1 items-center">
-                {workspaces && <TeamSwitcher {...workspaces} />}
+                {workspaces ? <TeamSwitcher {...workspaces} /> : sidebarHeader}
               </div>
               {headerAction && (
                 <div data-sidebar-dim className="flex size-13 shrink-0 items-center justify-center group-data-[collapsible=icon]:hidden">
@@ -103,6 +109,11 @@ function UserLayoutShell(props: LayoutProps) {
                 </div>
               )}
             </div>
+            {sidebarSearch && (
+              <div data-sidebar-dim className="px-2 pb-2 group-data-[collapsible=icon]:px-0">
+                {sidebarSearch}
+              </div>
+            )}
           </SidebarHeader>
           <SidebarContent data-sidebar-dim>
             {mainNavigationGroups &&

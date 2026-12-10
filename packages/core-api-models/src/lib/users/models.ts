@@ -11,7 +11,8 @@ export const readUserRefSchema = z.object({
   id: z.uuid(),
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
-  email: z.string(),
+  // Null for an account erased after its deletion (see userDisplayName)
+  email: z.string().nullable(),
   profileImage: z.object(readImageSchema).optional().nullable(),
 });
 export type ReadUserRef = z.infer<typeof readUserRefSchema>;
@@ -35,6 +36,14 @@ export const readUserSchema = z.object({
   // anyone else).
   mfaEnabled: z.boolean().nullable(),
   mfaEnabledAt: z.iso.datetime().nullable(),
+  // When a new sign-in cancelled the deletion scheduled on the account: the app says so once, then
+  // clears it. The user themself only. Asked for in a query of its own, never with other fields: an
+  // API that doesn't know it yet refuses the whole request (400).
+  deletionCancelledAt: z.iso.datetime().nullable(),
+  // Account-wide sign-in block set by a workspace's directory (SCIM): since when, and which
+  // workspace (organization id). Populated for back-office super admins only, null otherwise.
+  signInBlockedAt: z.iso.datetime().nullable(),
+  signInBlockedBy: z.uuid().nullable(),
   createdAt: z.iso.datetime().nullable(),
   updatedAt: z.iso.datetime().nullable(),
   localizationPreferences: z.object({
@@ -80,6 +89,12 @@ export const updateUserInfoSchema = z.object({
   profileImage: updateImageSchema.nullable().optional(),
 });
 export type UpdateUserInfo = z.infer<typeof updateUserInfoSchema>;
+
+// The answer to `DELETE /users/:id`: when the account is deleted (signing in again before cancels it)
+export const userDeletionScheduleSchema = z.object({
+  deleteAt: z.iso.datetime(),
+});
+export type UserDeletionSchedule = z.infer<typeof userDeletionScheduleSchema>;
 
 // Legacy export for backward compatibility
 export const userSchema = readUserSchema;

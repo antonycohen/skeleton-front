@@ -21,5 +21,6 @@
   "collection.error.unknown": "Erreur inconnue",
   "collection.sort.byAsc": "Trier par {title}, ordre croissant",
   "collection.sort.byDesc": "Trier par {title}, ordre décroissant",
+  "collection.columnResize.handle": "Redimensionner la colonne {column}",
   "collection.viewOptions.columns": "Colonnes"
 }

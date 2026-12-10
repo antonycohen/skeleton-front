@@ -66,10 +66,11 @@ Self-contained feature modules with routes, pages, and components:
 |---------|-------------|
 | `web-feature-login` | Authentication flows (login, OAuth callback, signup, logout) |
 | `web-feature-dashboard` | Workspace and back-office dashboards |
-| `web-feature-ai` | AI assistant (conversation list and chat) |
+| `web-feature-ai` | AI assistant (conversation list and chat), back-office LLM observability (`AdminLlmRoutes`) |
 | `web-feature-users` | Account settings and back-office user administration |
 | `web-feature-organizations` | Workspaces, teams, security (SSO/MFA), service accounts, back-office organizations |
 | `web-feature-payment` | Billing, paywall, plans, back-office product groups |
+| `web-feature-emails` | Back-office transactional e-mail templates: the list by category and a template's preview (`AdminEmailsRoutes`) |
 
 Each feature package exports a `*Routes` component (e.g., `LoginRoutes`, `AccountRoutes`, `AdminUsersRoutes`) that defines its routing structure.
 
@@ -94,7 +95,7 @@ Require authentication:
 - `workspace-routes.tsx` mounts `dashboard/*`, `assistant/*`, `account/*`, `workspaces/*` inside the `UserLayout` shell
 - `workspace-settings-routes.tsx` mounts `settings/teams`, `settings/security`, `settings/service-accounts`, `settings/billing/*`, `settings/account/*`
 
-The back office (`apps/skeleton-bo-app`) has no workspace prefix: it mounts `Admin*Routes` at `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`.
+The back office (`apps/skeleton-bo-app`) has no workspace prefix: it mounts `Admin*Routes` at `dashboard/*`, `workspaces/*`, `users/*`, `payment/product-groups/*`, `llm/*` (LLM configuration, intent versions, LLM runs, agent runs), `emails/*` (e-mail templates and their previews).
 
 ### 3. Feature Routes
 
@@ -117,7 +118,7 @@ Used for global application state:
 Used for API data:
 
 - Custom hooks in `core-api/lib/queries/*`
-- Default `staleTime: Infinity`
+- Default `staleTime: Infinity` in the customer app; the back office uses a 30 s `staleTime` and refetches on window focus, so its record forms use `useRecordForm` (`web-form`) to keep the fields being edited across a refetch
 - Automatic cache invalidation on mutations
 
 ## Authentication Flow
@@ -139,7 +140,7 @@ Singleton `skeletonApi` instance from `core-api`:
 
 - Base URL from `VITE_API_URL` environment variable
 - camelCase ↔ snake_case conversion of bodies and params
-- Current workspace sent in the `X-Skeleton-OrganizationId` header
+- Current workspace sent in the `X-Skeleton-OrganizationId` header, unless the request names its own (`ApiRequestConfig.workspaceId`, `null` for none)
 - Sparse fieldsets (`?fields=`) and offset/limit pagination (`X-Total-Count`, `X-Limit`, `X-Offset` headers)
 - Endpoint classes encapsulate API calls (e.g., `UsersEndpoint`, `OrganizationsEndpoint`, `ServiceAccountsEndpoint`, `AiConversationsEndpoint`)
 - Custom hooks wrap calls with TanStack Query (e.g., `useGetUsers`, `useGetUserById`, `useGetServiceAccounts`)
@@ -187,7 +188,7 @@ The full conventions are in the `api-model-guide` skill (`.claude/skills/api-mod
 
 ## Feature Flags, Quotas and Paywall
 
-- **Feature flags** come from `GET /api/v1/app-configuration`; read them with `useConfig().isFeatureEnabled('aiAssistant')` (`core-config`). Flags are declared in `core-api-models/src/lib/app-configuration/models.ts`.
+- **Feature flags** come from `GET /api/v1/app-configuration`; read them with `useConfig().isFeatureEnabled('aiAssistant')` (`core-config`). Flags are declared in `core-api-models/src/lib/app-configuration/models.ts`. They are read per workspace: a `ConfigProvider` around the app (outside any workspace) and another around a workspace's screens (`workspaceId`), which wait for its flags so that a route behind a flag does not redirect on the flag's default.
 - **Quotas** are generic: the UI reads `organization.activeQuotas` (feature `featureKey` / `displayName`), so a new quota needs no frontend change.
 - **Paywall**: `const { openPaywall } = useOpenPaywall()` from `web-feature-payment`, then `openPaywall('quota_exceeded', { quota: '<featureKey>' })`, `openPaywall('role')` or `openPaywall('sso')`.
 

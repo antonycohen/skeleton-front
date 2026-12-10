@@ -30,7 +30,7 @@ export function OrganizationsListManagerPage() {
       <header className="sticky top-0 z-30">
         <LayoutTopbar breadcrumbs={breadcrumbs} />
       </header>
-      <LayoutContent>
+      <LayoutContent width="full">
         <LayoutHeader
           pageTitle={t('adminOrganizations.list.title')}
           pageDescription={t('adminOrganizations.list.description')}
@@ -38,6 +38,7 @@ export function OrganizationsListManagerPage() {
         <Collection
           useLocationAsState
           columns={columns}
+          rowHref={(row) => (row.id ? `/workspaces/${row.id}` : undefined)}
           filtersConfiguration={{
             textFilter: {
               placeholder: t('adminOrganizations.list.searchPlaceholder'),

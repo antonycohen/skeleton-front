@@ -80,6 +80,14 @@ export const ProfileWithoutSso: Story = {
   },
 };
 
+/** The workspace opted out of LLM learning: its runs are recorded but kept out of learning. */
+export const ProfileLearningOptedOut: Story = {
+  parameters: {
+    screen: tab('profile'),
+    msw: [mock.body('/organizations/:organizationId', { ...backOfficeOrganization, llmLearningOptOut: true })],
+  },
+};
+
 export const Members: Story = { parameters: { screen: tab('members') } };
 
 export const Subscriptions: Story = { parameters: { screen: tab('subscriptions') } };

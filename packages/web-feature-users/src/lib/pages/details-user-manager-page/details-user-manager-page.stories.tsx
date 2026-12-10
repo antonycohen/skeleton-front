@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import type { User } from '@skeleton/core-api-models';
-import { backOfficeOrganizations, mock, users, type ScreenParameters } from '@skeleton/storybook-support';
+import {
+  BACK_OFFICE_ORGANIZATION_ID,
+  backOfficeOrganizations,
+  daysAgo,
+  mock,
+  users,
+  type ScreenParameters,
+} from '@skeleton/storybook-support';
 import { UserDetailManagerPage } from './details-user-manager-page';
 
 const [, withMfa, , pending, withoutMfa, invited] = users;
@@ -47,6 +54,32 @@ export const Invited: Story = { parameters: { screen: screen(invited) } };
 export const ResetMfa: Story = {
   play: async ({ canvasElement }) => {
     const button = await within(canvasElement).findByRole('button', { name: 'Reset 2FA' });
+    await userEvent.click(button);
+    await expect(await within(document.body).findByRole('dialog')).toBeInTheDocument();
+  },
+};
+
+/**
+ * Deprovisioned by a workspace's directory (SCIM): the account-wide sign-in block, with the
+ * workspace that set it and the lift.
+ */
+export const SignInBlocked: Story = {
+  parameters: {
+    msw: [
+      mock.body('/users/:userId', {
+        ...withMfa,
+        signInBlockedAt: daysAgo(2),
+        signInBlockedBy: BACK_OFFICE_ORGANIZATION_ID,
+      }),
+    ],
+  },
+};
+
+/** The lift confirmation: it names the workspace and recalls the identity check. */
+export const LiftSignInBlock: Story = {
+  parameters: SignInBlocked.parameters,
+  play: async ({ canvasElement }) => {
+    const button = await within(canvasElement).findByRole('button', { name: 'Lift sign-in block' });
     await userEvent.click(button);
     await expect(await within(document.body).findByRole('dialog')).toBeInTheDocument();
   },

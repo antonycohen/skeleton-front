@@ -2,7 +2,7 @@
 
 import type {ComponentType, SVGProps} from 'react';
 import {ChevronRight, type LucideIcon} from 'lucide-react';
-import {NavLink} from 'react-router-dom';
+import {Link, NavLink} from 'react-router-dom';
 import {cn} from '@skeleton/core-utils';
 
 import {DotStatus, type DotStatusVariant} from '../custom/dot-status';
@@ -46,6 +46,14 @@ export type SidebarNavigationProps = {
     items?: {
       title: string;
       url: string;
+      /** Active on its own path only, not on the paths under it (a section's home among its pages). */
+      end?: boolean;
+      /**
+       * Explicit active state of a folded sub-item, replacing the router's match: when one sub-item's
+       * path is under another's (Plans `/payment/product-groups` under a Billing home at `/payment`),
+       * only one lights.
+       */
+      isActive?: boolean;
     }[];
   }[];
 };
@@ -85,9 +93,19 @@ export function SidebarNavigation({
                           asChild
                           className="aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground"
                         >
-                          <NavLink to={subItem.url} target={item.target}>
-                            <span>{subItem.title}</span>
-                          </NavLink>
+                          {subItem.isActive === undefined ? (
+                            <NavLink to={subItem.url} target={item.target} end={subItem.end}>
+                              <span>{subItem.title}</span>
+                            </NavLink>
+                          ) : (
+                            <Link
+                              to={subItem.url}
+                              target={item.target}
+                              aria-current={subItem.isActive ? 'page' : undefined}
+                            >
+                              <span>{subItem.title}</span>
+                            </Link>
+                          )}
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
@@ -123,7 +141,7 @@ export function SidebarNavigation({
                   <SidebarMenu className="min-h-0 overflow-hidden pt-1">
                     {item.items.map((subItem, subIndex, subItems) => (
                       <SidebarMenuItem key={subItem.url} className="pointer-events-auto">
-                        <NavLink to={subItem.url} target={item.target}>
+                        <NavLink to={subItem.url} target={item.target} end={subItem.end}>
                           {({ isActive: routeActive }) => (
                             <SidebarMenuButton isActive={routeActive} className="pl-10.5">
                               <span>{subItem.title}</span>

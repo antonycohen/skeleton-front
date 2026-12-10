@@ -1,6 +1,13 @@
 import * as z from 'zod';
 
 // ============================================
+// CHAT REQUEST
+// ============================================
+
+/** The longest message a chat takes, as the backend's `ChatRequestDto.MAX_MESSAGE_LENGTH`: room for a pasted document. */
+export const CHAT_MESSAGE_MAX_LENGTH = 10_000;
+
+// ============================================
 // STOP REASONS
 // ============================================
 
@@ -136,6 +143,18 @@ export const contextContentBlockSchema = z.object({
 });
 export type ContextContentBlock = z.infer<typeof contextContentBlockSchema>;
 
+// Agent state (graph agents): the running agent's step and state, streamed
+// alongside the assistant text and grown by agent_state_delta /
+// step_transition_delta events. Nothing renders it today.
+export const agentStateContentBlockSchema = z.object({
+  type: z.literal('agent_state'),
+  agentId: z.string().nullish(),
+  stepName: z.string().nullish(),
+  state: z.record(z.string(), z.unknown()).nullish(),
+  mode: z.string().nullish(),
+});
+export type AgentStateContentBlock = z.infer<typeof agentStateContentBlockSchema>;
+
 // Union of all content blocks
 export const contentBlockSchema: z.ZodType<ContentBlock> = z.discriminatedUnion('type', [
   textContentBlockSchema,
@@ -146,6 +165,7 @@ export const contentBlockSchema: z.ZodType<ContentBlock> = z.discriminatedUnion(
   serverToolUseContentBlockSchema,
   webSearchToolResultContentBlockSchema,
   contextContentBlockSchema,
+  agentStateContentBlockSchema,
   // Note: toolResultContentBlockSchema excluded from discriminated union due to recursive type
 ]).or(toolResultContentBlockSchema);
 
@@ -158,7 +178,8 @@ export type ContentBlock =
   | ThinkingContentBlock
   | ServerToolUseContentBlock
   | WebSearchToolResultContentBlock
-  | ContextContentBlock;
+  | ContextContentBlock
+  | AgentStateContentBlock;
 
 // ============================================
 // SYSTEM CONTENT BLOCK
@@ -295,11 +316,29 @@ export const inputJsonDeltaSchema = z.object({
 });
 export type InputJsonDelta = z.infer<typeof inputJsonDeltaSchema>;
 
+export const agentStateDeltaSchema = z.object({
+  type: z.literal('agent_state_delta'),
+  stepName: z.string().nullish(),
+  partialJson: z.string().nullish(),
+  key: z.string().nullish(),
+});
+export type AgentStateDelta = z.infer<typeof agentStateDeltaSchema>;
+
+export const stepTransitionDeltaSchema = z.object({
+  type: z.literal('step_transition_delta'),
+  fromStep: z.string().nullish(),
+  toStep: z.string().nullish(),
+  transitionType: z.string().nullish(),
+});
+export type StepTransitionDelta = z.infer<typeof stepTransitionDeltaSchema>;
+
 export const deltaSchema = z.discriminatedUnion('type', [
   textDeltaSchema,
   thinkingDeltaSchema,
   signatureDeltaSchema,
   inputJsonDeltaSchema,
+  agentStateDeltaSchema,
+  stepTransitionDeltaSchema,
 ]);
 export type Delta = z.infer<typeof deltaSchema>;
 
@@ -307,15 +346,17 @@ export type Delta = z.infer<typeof deltaSchema>;
 // MESSAGE RESPONSE (from message_start)
 // ============================================
 
+// The stream may leave out the provider metadata: message_start can hold the
+// message id and an empty content alone, so the rest is optional.
 export const messageResponseSchema = z.object({
   id: z.string(),
   type: z.literal('message'),
   role: z.literal('assistant'),
   content: z.array(contentBlockSchema),
-  model: z.string(),
-  stopReason: stopReasonSchema.nullable(),
-  stopSequence: z.string().nullable(),
-  usage: usageSchema,
+  model: z.string().optional(),
+  stopReason: stopReasonSchema.nullish(),
+  stopSequence: z.string().nullish(),
+  usage: usageSchema.optional(),
 });
 export type MessageResponse = z.infer<typeof messageResponseSchema>;
 
@@ -349,15 +390,20 @@ export const contentBlockStopEventSchema = z.object({
 });
 export type ContentBlockStopEvent = z.infer<typeof contentBlockStopEventSchema>;
 
+// May be sent empty (no stop reason, no token count).
 export const messageDeltaEventSchema = z.object({
   type: z.literal('message_delta'),
-  delta: z.object({
-    stopReason: stopReasonSchema,
-    stopSequence: z.string().nullable(),
-  }),
-  usage: z.object({
-    outputTokens: z.number(),
-  }),
+  delta: z
+    .object({
+      stopReason: stopReasonSchema.nullish(),
+      stopSequence: z.string().nullish(),
+    })
+    .optional(),
+  usage: z
+    .object({
+      outputTokens: z.number(),
+    })
+    .optional(),
 });
 export type MessageDeltaEvent = z.infer<typeof messageDeltaEventSchema>;
 

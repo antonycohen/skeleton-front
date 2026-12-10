@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   LayoutContent,
   LayoutHeader,
@@ -21,16 +21,13 @@ import {
   Skeleton,
 } from '@skeleton/web-components';
 import { useGetUserById } from '@skeleton/core-api';
-import type { ReadUser } from '@skeleton/core-api-models';
+import { type ReadUser, userDisplayName } from '@skeleton/core-api-models';
 import { useTranslation } from '@skeleton/core-translations';
+import { formatDateTime } from '@skeleton/core-utils';
 import { UserStatusBadge } from '../shared';
 import { UserWorkspacesSection } from './components/user-workspaces-section';
 import { ResetUserMfaModal } from './modals/reset-user-mfa-modal';
-
-function getFullName(user: Pick<ReadUser, 'firstName' | 'lastName'>): string | null {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
-  return name.length > 0 ? name : null;
-}
+import { SignInBlockCard } from './components/sign-in-block-card';
 
 function getInitials(user: Pick<ReadUser, 'firstName' | 'lastName' | 'email'>): string {
   const first = user.firstName?.trim()?.[0] ?? '';
@@ -40,12 +37,6 @@ function getInitials(user: Pick<ReadUser, 'firstName' | 'lastName' | 'email'>): 
   return user.email?.trim()?.[0]?.toUpperCase() ?? '?';
 }
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString();
-}
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -61,7 +52,10 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 export function UserDetailManagerPage() {
   const { userId = '' } = useParams<{ userId: string }>();
   const [resetMfaOpen, setResetMfaOpen] = useState(false);
-  const { t, isKeyExist } = useTranslation();
+  const { t, isKeyExist, intl } = useTranslation();
+  // A date and time in the viewer's language, or — when there is none or it cannot be read.
+  const formatDate = (value: string | null | undefined) =>
+    formatDateTime(value, { locale: intl.locale });
 
   const {
     data: user,
@@ -78,6 +72,9 @@ export function UserDetailManagerPage() {
       // Filled for the user themself and for back-office super admins only
       mfaEnabled: null,
       mfaEnabledAt: null,
+      // Account-wide block set by a workspace's directory (SCIM); back-office super admins only
+      signInBlockedAt: null,
+      signInBlockedBy: null,
       createdAt: null,
       updatedAt: null,
       localizationPreferences: null,
@@ -91,13 +88,11 @@ export function UserDetailManagerPage() {
     },
   });
 
-  const fullName = user ? getFullName(user) : null;
-
   const breadcrumbs = useBreadcrumb(
     [
       { label: t('adminUsers.breadcrumb.home'), to: '/' },
       { label: t('adminUsers.breadcrumb.users'), to: '/users' },
-      { label: fullName ?? user?.email ?? userId },
+      { label: user ? userDisplayName(user, t('common.deletedUser')) : userId },
     ],
     true,
   );
@@ -165,7 +160,7 @@ export function UserDetailManagerPage() {
         <div className="flex items-center gap-4">
           <Avatar className="size-16">
             {profileImageUrl && (
-              <AvatarImage src={profileImageUrl} alt={fullName ?? user.email ?? ''} />
+              <AvatarImage src={profileImageUrl} alt={userDisplayName(user, t('common.deletedUser'))} />
             )}
             <AvatarFallback className="title-lg">
               {getInitials(user)}
@@ -174,7 +169,7 @@ export function UserDetailManagerPage() {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-3">
               <h1 className="text-foreground heading-lg">
-                {fullName ?? user.email ?? t('adminUsers.detail.fallbackName')}
+                {userDisplayName(user, t('common.deletedUser'))}
               </h1>
               {user.status && <UserStatusBadge status={user.status} />}
             </div>
@@ -188,7 +183,13 @@ export function UserDetailManagerPage() {
               })}
             </span>
           </div>
+          {/* The model calls made for this person, in any workspace. */}
+          <Button variant="outline" className="ml-auto" asChild>
+            <Link to={`/llm/runs?user=${user.id}`}>{t('adminUsers.detail.llmRuns')}</Link>
+          </Button>
         </div>
+
+        {user.signInBlockedAt && <SignInBlockCard user={user} formatDate={formatDate} />}
 
         <Card>
           <CardHeader>

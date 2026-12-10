@@ -6,12 +6,12 @@ import {
   type CollectionColumnDef,
 } from '@skeleton/web-collection';
 import { Link } from 'react-router-dom';
-import { IconEdit, IconTrash } from '@tabler/icons-react';
-import { format } from 'date-fns';
+import { IconEdit } from '@tabler/icons-react';
+import { formatDate } from '@skeleton/core-utils';
 import { useTranslation } from '@skeleton/core-translations';
 
 export function useProductGroupsListColumns(): CollectionColumnDef<ReadProductGroup>[] {
-  const { t } = useTranslation();
+  const { t, intl } = useTranslation();
 
   return [
     {
@@ -67,7 +67,7 @@ export function useProductGroupsListColumns(): CollectionColumnDef<ReadProductGr
       ),
       cell: ({ row }) => {
         const value = row.getValue('createdAt') as string | null;
-        return <div>{value ? format(new Date(value), 'dd/MM/yyyy') : '-'}</div>;
+        return <div>{formatDate(value, { locale: intl.locale })}</div>;
       },
     },
     {
@@ -79,14 +79,6 @@ export function useProductGroupsListColumns(): CollectionColumnDef<ReadProductGr
             {
               label: t('adminPayment.productGroups.action.edit'),
               icon: IconEdit,
-              linkTo: (group: ReadProductGroup) =>
-                `/payment/product-groups/${group.id}`,
-            },
-            {
-              label: t('adminPayment.productGroups.action.delete'),
-              icon: IconTrash,
-              group: 'danger',
-              variant: 'destructive',
               linkTo: (group: ReadProductGroup) =>
                 `/payment/product-groups/${group.id}`,
             },

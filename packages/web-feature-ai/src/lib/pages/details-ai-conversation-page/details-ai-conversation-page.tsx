@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useGetAiConversationById } from '@skeleton/core-api';
+import { CHAT_MESSAGE_MAX_LENGTH } from '@skeleton/core-api-models';
 import { useCurrentWorkspaceUrlPrefix, useGetCurrentWorkspaceId } from '@skeleton/core-workspace';
 import { AiChat } from '@skeleton/web-ai';
 import { useTranslation } from '@skeleton/core-translations';
@@ -54,6 +55,8 @@ export function DetailsAiConversationPage() {
             isLoadingMore={isLoadingMore}
             hasMore={hasMore}
             placeholder={t('ai.conversation.placeholder')}
+            // The backend's bound (ChatRequestDto): a longer message stays in the field, with the reason.
+            maxMessageLength={CHAT_MESSAGE_MAX_LENGTH}
             emptyState={
               <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
                 <p className="heading-sm">{t('ai.conversation.emptyTitle')}</p>

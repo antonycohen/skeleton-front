@@ -8,6 +8,7 @@ import type { User, UserStatus } from '@skeleton/core-api-models';
 import { Avatar, AvatarFallback, Badge, Button } from '@skeleton/web-components';
 import { api, collection, daysAgo, makeUser, mock, users } from '@skeleton/storybook-support';
 import { Collection } from './collection';
+import { CollectionDefaultsProvider } from './collection-defaults';
 import { CollectionColumnHeader } from './collection-column-header';
 import { CollectionRowActions } from './collection-row-actions';
 
@@ -221,3 +222,57 @@ export const Empty: Story = {
 
 /** A failing request renders as an empty table. */
 export const Failed: Story = { name: 'Error', parameters: { msw: [mock.error('/users')] } };
+
+/** A click on a row's empty space opens its page (`rowHref`); its links and menus keep their own click. */
+export const ClickableRows: Story = {
+  args: { rowHref: (user: User) => `/users/${user.id}` },
+};
+
+/**
+ * An app's defaults (`CollectionDefaultsProvider`), as the back office sets them: 25 rows, and one
+ * search per pause in typing (300 ms) instead of one per keystroke.
+ */
+export const AppDefaults: Story = {
+  decorators: [
+    (Story) => (
+      <CollectionDefaultsProvider value={{ pageSize: 25, pageSizeOptions: [10, 25, 50, 100], searchDebounceMs: 300 }}>
+        <Story />
+      </CollectionDefaultsProvider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('lea.bernard@acme.io');
+    await userEvent.type(canvas.getByPlaceholderText('Search users...'), 'globex');
+    await expect(await canvas.findByText('sarah.cohen@globex.com')).toBeInTheDocument();
+  },
+};
+
+/**
+ * `meta.resizable`: the E-mail column starts at 200px, its text cut to that width. Drag the handle on its
+ * header's right edge, or focus the handle and use the arrow keys (16px a step, never under its 120px
+ * minimum). The width is kept for the page's lifetime.
+ */
+export const ResizableColumns: Story = {
+  args: {
+    columns: [
+      columns[0],
+      {
+        accessorKey: 'email',
+        header: ({ column }) => <CollectionColumnHeader column={column} title="E-mail" />,
+        cell: ({ row }) => row.original.email,
+        meta: { label: 'E-mail', className: 'truncate', resizable: { defaultWidth: 200, minWidth: 120 } },
+      },
+      ...columns.slice(1),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The address shows twice in its row: under the name, and in the E-mail column.
+    await canvas.findAllByText('lea.bernard@acme.io');
+    const handle = canvas.getByRole('separator', { name: /e-mail/i });
+    handle.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(handle).toHaveAttribute('aria-valuenow', '216');
+  },
+};

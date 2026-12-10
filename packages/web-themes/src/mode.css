@@ -237,8 +237,10 @@
     @apply border-border;
   }
 
+  /* `antialiased`: grayscale smoothing on macOS, as Figma draws text; the default there is heavier.
+     Other systems ignore it. */
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
   /* Page titles take the `heading-lg` text style (custom.css). A base style, so a headline's own

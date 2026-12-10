@@ -8,6 +8,8 @@ import {ArrowUp} from 'lucide-react';
 import type {AiChatInputPlugin, ChatMessage} from '../types/plugin';
 import type {ParsedInstruction} from '../instructions/instruction-types';
 import {InputPluginRenderer} from './input-plugin-renderer';
+import {prefersReducedMotion, reflectBorder} from '../utils/reflect-border';
+import {ComposerSuggestions, type ComposerSuggestion} from './composer-suggestions';
 
 // ============================================================================
 // Types
@@ -44,6 +46,28 @@ export interface AiChatInputProps {
   sendMessageContent?: (content: string) => void;
   /** Instructions from the last assistant message */
   instructions?: ParsedInstruction[];
+  /**
+   * Each time it takes a new value (a record just selected beside the chat), the field takes the focus
+   * and a reflection passes once over the frame's border: the ask is typed at once, where it shows.
+   */
+  focusKey?: string | null;
+  /**
+   * Short asks on what's selected (its quick actions), floating in a row just above the frame, outside
+   * it: sent in one click, as if typed. Hidden while an agent's question takes the composer's place.
+   */
+  suggestions?: ReadonlyArray<ComposerSuggestion>;
+  /**
+   * The longest message the chat's backend takes (`CHAT_MESSAGE_MAX_LENGTH`). Past it the text stays in
+   * the field, sending is off, and `overLimitHint` says why under it. Unset: no limit.
+   */
+  maxMessageLength?: number;
+  /** The line shown past `maxMessageLength`; a generic one by default. */
+  overLimitHint?: string;
+  /**
+   * A short note about sending (what a message costs, how it is handled), rendered as is at the start of
+   * the actions row: give it `mr-auto` to face the send button. Gives way to the over-limit line.
+   */
+  hint?: React.ReactNode;
 }
 
 // ============================================================================
@@ -66,10 +90,60 @@ export function AiChatInput({
   messages = [],
   sendMessageContent,
   instructions = [],
+  focusKey,
+  suggestions,
+  maxMessageLength,
+  overLimitHint,
+  hint,
 }: AiChatInputProps) {
-  const { t } = useTranslation();
+  const { t, intl } = useTranslation();
+  const frameRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [hideDefaultInput, setHideDefaultInput] = useState(false);
+
+  // The frame eases to its new height whenever its content changes it (a selection's chip coming or
+  // going, a line typed), its content held to the bottom and clipped to the frame meanwhile: what comes
+  // in slides under its top edge and the field stays put. A clip rather than overflow, so the border's
+  // reflection stays whole. At once with reduced motion.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === 'undefined' || typeof frame.animate !== 'function') return;
+    let last = frame.getBoundingClientRect().height;
+    let run: Animation | null = null;
+    const observer = new ResizeObserver(() => {
+      // The animation's own frames.
+      if (run) return;
+      const next = frame.getBoundingClientRect().height;
+      const from = last;
+      last = next;
+      if (Math.abs(next - from) < 1 || prefersReducedMotion()) return;
+      frame.style.clipPath = 'inset(0 round 16px)';
+      frame.style.justifyContent = 'flex-end';
+      run = frame.animate([{height: `${from}px`}, {height: `${next}px`}], {
+        duration: 220,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      });
+      run.onfinish = run.oncancel = () => {
+        frame.style.clipPath = '';
+        frame.style.justifyContent = '';
+        run = null;
+        last = frame.getBoundingClientRect().height;
+      };
+    });
+    observer.observe(frame);
+    return () => {
+      observer.disconnect();
+      run?.cancel();
+    };
+  }, []);
+
+  // A new selection: the cursor in the field, and a reflection over the frame's border.
+  useEffect(() => {
+    if (!focusKey) return;
+    textareaRef.current?.focus();
+    const frame = frameRef.current;
+    return frame ? reflectBorder(frame) : undefined;
+  }, [focusKey]);
 
   // Auto-resize textarea based on content (its placeholder's too, while empty)
   useEffect(() => {
@@ -92,19 +166,35 @@ export function AiChatInput({
     return () => observer.disconnect();
   }, [hideDefaultInput]);
 
+  // Too long for the backend: kept in the field rather than sent and refused.
+  const overLimit = maxMessageLength !== undefined && value.length > maxMessageLength;
+
+  const canSubmit = value.trim().length > 0 && !disabled && !isLoading && !overLimit;
+
+  // Enter sends only what the button would: never while an answer is coming (the same ask typed again
+  // during the answer would run as a second one), never an empty or over-long message.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      onSubmit();
+      if (canSubmit) onSubmit();
     }
   };
-
-  const canSubmit = value.trim().length > 0 && !disabled && !isLoading;
   const isCompact = style === 'compact';
 
   return (
     <div data-slot="ai-chat-composer" className="flex flex-col">
+      {/* Above the frame, outside it, 8px apart; its chips start at the frame's edge, the row 8px wider on
+          each side for their shadows. */}
+      {suggestions && suggestions.length > 0 && sendMessageContent && !hideDefaultInput && (
+        <ComposerSuggestions
+          suggestions={suggestions}
+          onSelect={sendMessageContent}
+          disabled={disabled || isLoading}
+          className="-mx-2 px-2 pt-1 pb-2"
+        />
+      )}
       <div
+        ref={frameRef}
         data-slot="ai-chat-input"
         className={cn(
           'flex flex-col border shadow-sm',
@@ -171,6 +261,13 @@ export function AiChatInput({
                   isCompact ? 'px-3 pb-3 pt-1.5' : 'px-4 py-4'
                 )}
               >
+                {overLimit && (
+                  <p role="alert" className="mr-auto body-sm text-destructive">
+                    {overLimitHint ??
+                      t('ai.chat.overLimit', { max: intl.formatNumber(maxMessageLength ?? 0) })}
+                  </p>
+                )}
+                {!overLimit && hint}
                 <SubmitButton canSubmit={canSubmit} onSubmit={onSubmit} compact={isCompact} />
               </div>
             </div>

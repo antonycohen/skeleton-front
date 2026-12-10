@@ -21,6 +21,8 @@
   "teams.statuses.accepted": "Actif",
   "teams.statuses.invited": "En attente",
   "teams.statuses.suspended": "Suspendu",
+  "teams.statuses.deactivatedByDirectory": "Désactivé par l'annuaire",
+  "teams.statuses.suspendedOrDeactivated": "Suspendu ou désactivé par l'annuaire",
   "teams.columns.member": "Membre",
   "teams.columns.joined": "Arrivée",
   "teams.mfa.on": "Activée",
@@ -50,5 +52,10 @@
   "teams.suspend.confirm": "Suspendre",
   "teams.unsuspend.success": "Accès du membre rétabli",
   "teams.unsuspend.error": "Impossible de rétablir l'accès du membre",
-  "teams.unsuspend.description": "Cette personne retrouvera l'accès à l'espace de travail"
+  "teams.unsuspend.description": "Cette personne retrouvera l'accès à l'espace de travail",
+  "teams.directory.column": "Annuaire",
+  "teams.directory.badge": "Annuaire",
+  "teams.directory.tooltip": "Géré par votre fournisseur d'identité",
+  "teams.directory.managedReason": "Gérez cette personne dans votre fournisseur d'identité",
+  "teams.directory.roleSetReason": "Rôle défini par l'association des groupes de l'annuaire"
 }

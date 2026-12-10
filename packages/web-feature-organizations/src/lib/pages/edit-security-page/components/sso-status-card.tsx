@@ -15,6 +15,7 @@ import { ReadSsoConnection, SsoConnectionStatus } from '@skeleton/core-api-model
 import { IconCircleCheckFilled, IconCircleDashed } from '@tabler/icons-react';
 import { format } from 'date-fns';
 import { useTranslation } from '@skeleton/core-translations';
+import { SECURITY_CARD_ANCHORS } from '../security-card-anchors';
 
 /** How far the connection has come, in the order the admin walks it. */
 const STEP_ORDER: SsoConnectionStatus[] = [
@@ -103,7 +104,7 @@ export function SsoStatusCard({
   const lastTestedBy = connection?.lastTestedBy?.email;
 
   return (
-    <Card>
+    <Card id={SECURITY_CARD_ANCHORS.ssoStatus} tabIndex={-1}>
       <CardHeader>
         <div className="flex items-center gap-3">
           <CardTitle size="lg">{t('security.sso.status.title')}</CardTitle>

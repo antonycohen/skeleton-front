@@ -4,9 +4,7 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/tsconfig.app.tsbuildinfo",
     "jsx": "react-jsx",
-    "lib": [
-      "dom"
-    ],
+    "lib": ["dom"],
     "types": [
       "node",
       "@nx/react/typings/cssmodule.d.ts",
@@ -49,22 +47,34 @@
       "path": "../../packages/web-feature-payment/tsconfig.lib.json"
     },
     {
+      "path": "../../packages/web-feature-ai/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/web-feature-dashboard/tsconfig.lib.json"
     },
     {
       "path": "../../packages/web-feature-login/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/core-api-models/tsconfig.lib.json"
+      "path": "../../packages/web-layout/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/core-api/tsconfig.lib.json"
+      "path": "../../packages/core-api-models/tsconfig.lib.json"
     },
     {
       "path": "../../packages/core-workspace/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/web-layout/tsconfig.lib.json"
+      "path": "../../packages/core-api/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-store-workspace/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-store-oauth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/core-config/tsconfig.lib.json"
     },
     {
       "path": "../../packages/core-utils/tsconfig.lib.json"
@@ -77,12 +87,6 @@
     },
     {
       "path": "../../packages/core-translations/tsconfig.lib.json"
-    },
-    {
-      "path": "../../packages/core-config/tsconfig.lib.json"
-    },
-    {
-      "path": "../../packages/web-feature-ai/tsconfig.lib.json"
     }
   ]
 }
